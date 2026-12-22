@@ -193,7 +193,7 @@ ${!alone && !S.noins ? `<div class="ins"><button data-act="install"><b>앱으로
     return { body: `<div class="pad"><ul class="grp">${li('data-act="pick"', '우리 집', '', { v: `<em>${u ? `${u.d}동 ${u.ho}호` : '고르기'}</em>` })}${li(`data-act="big" role="switch" aria-checked="${!!S.big}"`, '글자 크게', '', { end: '<i class="sw"></i>' })}${alone ? '' : li('data-act="install"', '앱으로 설치하기', '홈 화면에 아이콘을 만듭니다')}${li('data-act="howto"', '설치하는 법', '안드로이드와 아이폰, 그림으로 봅니다')}${li('data-act="share"', '이웃에게 앱 알리기', '주소만 갑니다. 내 기록은 가지 않습니다')}</ul>
 ${grp('내 기록', li('data-act="backup"', '파일로 받기', '휴대폰을 바꾸기 전에 받아 두세요') + li('data-act="restore"', '파일 불러오기', '가족 휴대폰에서도 볼 수 있습니다') + li('data-act="wipe"', '<span class="red">모두 지우기</span>'))}<input type="file" id="rf" accept=".json,application/json" hidden><ul class="grp">${li('data-nav="news"', '공지사항')}${li('data-nav="about"', '앱 정보')}</ul>${note('기록은 이 휴대폰에만 저장됩니다.<br>만든 곳: 입주예정자 협의회')}</div>` };
   },
-  about() { return { body: `<div class="pad"><div class="card txt"><img src="assets/icon-192.png" alt="" width="72" height="72"><b>우리 2블럭</b><p class="by">입주예정자 협의회에서 제작한 앱으로 우리 입주예정자를 위해 만든 앱이며, 호반건설의 공식 앱은 아닙니다.</p><p>일정과 시설은 바뀔 수 있으니 중요한 일은 공식 안내로 다시 확인하세요. 내용 확인일은 ${I.checked}입니다.</p><p>첫 화면 사진은 2026년 10월 31일 우리 단지 점등식 영상의 한 장면입니다. 시설 그림은 AI(Gemini)로 그려 실제와 다르고, 홈의 3D 단지는 동 배치와 층수를 맞춘 모형이라 벽 색과 나무는 실제와 다릅니다. 3D는 three.js로 그렸습니다.</p><p>이 앱은 스토어 앱이 아니라 인터넷 주소로 여는 웹앱입니다. 설치하면 홈 화면에 아이콘이 생기고 전체 화면으로 열립니다.</p><p>HOBAN SUMMIT 로고는 호반건설의 상표이며, 단지 이름을 알리려고 썼습니다.</p></div></div>` }; }
+  about() { return { body: `<div class="pad"><div class="card txt"><img src="assets/icon-192.png" alt="" width="72" height="72"><b>용곡호반 2블럭</b><p class="by">입주예정자 협의회에서 제작한 앱으로 우리 입주예정자를 위해 만든 앱이며, 호반건설의 공식 앱은 아닙니다.</p><p>일정과 시설은 바뀔 수 있으니 중요한 일은 공식 안내로 다시 확인하세요. 내용 확인일은 ${I.checked}입니다.</p><p>첫 화면 사진은 2026년 10월 31일 우리 단지 점등식 영상의 한 장면입니다. 시설 그림은 AI(Gemini)로 그려 실제와 다르고, 홈의 3D 단지는 동 배치와 층수를 맞춘 모형이라 벽 색과 나무는 실제와 다릅니다. 3D는 three.js로 그렸습니다.</p><p>이 앱은 스토어 앱이 아니라 인터넷 주소로 여는 웹앱입니다. 설치하면 홈 화면에 아이콘이 생기고 전체 화면으로 열립니다.</p><p>HOBAN SUMMIT 로고는 호반건설의 상표이며, 단지 이름을 알리려고 썼습니다.</p></div></div>` }; }
 };
 
 /* ---------- 단지 지도 ---------- */
@@ -240,7 +240,7 @@ function render(keep) {
   const y = keep && $('#view') ? $('#view').scrollTop : 0, x = keep && $('#page .hs') ? $('#page .hs').scrollLeft : 0, v = V[cur]();
   $('#page').innerHTML = `${v.bar || (SUB[cur] ? bar(SUB[cur][0], '', true) : '')}<div id="view" class="${v.cls || ''}">${v.body}</div>${v.fab || ''}`;
   drawNav();
-  document.title = cur === 'home' ? '우리 2블럭' : `${SUB[cur] ? SUB[cur][0] : TAB.find((t) => t[0] === cur)[1]} - 우리 2블럭`;
+  document.title = cur === 'home' ? '용곡호반 2블럭' : `${SUB[cur] ? SUB[cur][0] : TAB.find((t) => t[0] === cur)[1]} - 용곡호반 2블럭`;
   $('meta[name=theme-color]').content = cur === 'home' && me() ? sky().a : '#F3F2EF';
   $('#view').scrollTop = y;
   if (cur === 'home' && me() && window.Home3D) Home3D.mount($('.fc.d3'), me(), sky());
@@ -272,7 +272,7 @@ addEventListener('popstate', (e) => {
   const r = route(); if (r !== cur) show(r, e.hasUAVisualTransition ? '' : 'pop');
 });
 function welcome() {
-  document.title = '우리 2블럭'; $('meta[name=theme-color]').content = '#10151D';
+  document.title = '용곡호반 2블럭'; $('meta[name=theme-color]').content = '#10151D';
   $('#nav').innerHTML = '';
   $('#page').innerHTML = `<div class="welcome"><div class="top"><img src="assets/logo.webp" alt="HOBAN SUMMIT" width="520" height="208"><h1>천안 일봉공원 호반써밋<br>센트럴파크 2블럭</h1><a class="addr" href="https://map.kakao.com/link/search/${encodeURIComponent('천안시 동남구 용곡동 474-18')}" target="_blank" rel="noopener">${IC.pin}충남 천안시 동남구 용곡동 474-18 일원</a></div><div class="foot">${me() ? `<button class="btn" data-act="skip">${me().d}동 ${me().ho}호로 들어가기</button><button class="skip" data-act="pick">다른 집 고르기</button>` : '<button class="btn" data-act="pick">동·호수 고르기</button><button class="skip" data-act="skip">먼저 둘러보기</button>'}${!alone && !S.noins ? `<button class="skip put" data-act="install">홈 화면에 앱 아이콘 만들기</button><button class="skip" data-act="howto">그림으로 설치하는 법 보기</button>` : ''}<small>입주예정자 협의회에서 제작한 앱으로 우리 입주예정자를 위해 만든 앱이며, 호반건설의 공식 앱은 아닙니다.</small></div></div>`;
 }
@@ -393,7 +393,7 @@ async function importPdf(file) {
   sheet('읽는 중입니다', '<p id="ptick" aria-live="polite">파일을 여는 중입니다</p><div class="pbar"><i></i></div><p class="sub">사진이 많은 파일은 조금 걸립니다. 이 창을 닫으면 멈춥니다.</p>');
   const go = () => IMP === run && sh.open;
   try {
-    const m = await import('./pdfin.js?v=10'), r = await m.readPdf(file, (n, all) => { if (go()) { $('#ptick').textContent = `${all}쪽 가운데 ${n}쪽을 읽고 있습니다`; $('.pbar i').style.width = n / all * 100 + '%'; } }, go);
+    const m = await import('./pdfin.js?v=11'), r = await m.readPdf(file, (n, all) => { if (go()) { $('#ptick').textContent = `${all}쪽 가운데 ${n}쪽을 읽고 있습니다`; $('.pbar i').style.width = n / all * 100 + '%'; } }, go);
     if (!r || !go()) return; if (!r.list.length) return importSheet('이 PDF에서는 하자 목록을 찾지 못했습니다. 아래에 글로 붙여 넣어 보세요.');
     reviewSheet(r.list, r.scan ? '글자를 읽을 수 없는 PDF라 쪽마다 사진으로 가져왔습니다. 담은 뒤 하나씩 눌러 내용을 적어 주세요.' : '');
   } catch (e) { if (go()) importSheet(e && e.name === 'PasswordException' ? '비밀번호가 걸린 PDF입니다. 비밀번호를 푼 파일로 다시 골라 주세요.' : '파일을 열지 못했습니다. PDF 파일이 맞는지 확인하세요.'); }
@@ -421,7 +421,7 @@ const A = {
   addfix: () => fixForm(null),
   closepop: () => pop.close(),
   importfix: () => importSheet(),
-  async readtxt() { const v = $('#ptxt').value.trim(); if (!v) { $('#ptxt').focus(); return toast('하자 내용을 붙여 넣어 주세요.'); } const l = (await import('./pdfin.js?v=10')).parseText(v); if (!l.length) return toast('하자 내용을 찾지 못했습니다.'); reviewSheet(l); },
+  async readtxt() { const v = $('#ptxt').value.trim(); if (!v) { $('#ptxt').focus(); return toast('하자 내용을 붙여 넣어 주세요.'); } const l = (await import('./pdfin.js?v=11')).parseText(v); if (!l.length) return toast('하자 내용을 찾지 못했습니다.'); reviewSheet(l); },
   impall() { const on = !IMP.list.some((q) => q.on); IMP.list.forEach((q) => { q.on = on; }); $$('[data-imp]').forEach((c) => { c.checked = on; }); impCount(); },
   async impsave() {
     const b = $('[data-act=impsave]'), n = new Date(), at = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`, add = []; b.disabled = true; b.textContent = '담는 중입니다';
@@ -442,11 +442,11 @@ const A = {
   delfix() { ask('이 하자를 지울까요?', '사진도 함께 지워지고 되돌릴 수 없습니다.', 'delfix2', '지우기'); },
   delfix2() { S.fix = S.fix.filter((x) => x.id !== FXD.id); phDel(FXD.id).catch(() => {}); phDel(FXD.id + 'b').catch(() => {}); save(); sh.close(); render(true); toast('지웠습니다'); },
   sharefix() { const u = me(); send('하자 보수 장부', `[하자 보수 장부]${u ? ` ${u.d}동 ${u.ho}호` : ''}\n` + S.fix.map((f, i) => `${i + 1}. ${f.r}: ${f.t} (${FX[f.s]}${f.no ? ', 접수번호 ' + f.no : ''})`).join('\n')); },
-  share: () => send('우리 2블럭', '용곡 2블럭 입주예정자용 앱입니다. 동·호수만 고르면 평면도, 창 크기, 할 일이 우리 집에 맞게 열려요. (비공식)', I.base + 'hoban2bl/'),
+  share: () => send('용곡호반 2블럭', '용곡 2블럭 입주예정자용 앱입니다. 동·호수만 고르면 평면도, 창 크기, 할 일이 우리 집에 맞게 열려요. (비공식)', I.base + 'hoban2bl/'),
   async backup() {
     const photos = {}; for (const f of S.fix) for (const k of [f.p && f.id, f.p2 && f.id + 'b']) if (k) photos[k] = await phGet(k).catch(() => null);
     const a = document.createElement('a'), n = new Date(); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'hoban2bl', v: 1, state: S, photos })], { type: 'application/json' }));
-    a.download = `우리2블럭_기록_${n.getMonth() + 1}월${n.getDate()}일.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('기록 파일을 받았습니다');
+    a.download = `용곡호반2블럭_기록_${n.getMonth() + 1}월${n.getDate()}일.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('기록 파일을 받았습니다');
   },
   restore: () => $('#rf').click(),
   wipe() { ask('기록을 모두 지울까요?', '되돌릴 수 없습니다. 필요하면 먼저 설정에서 파일로 받아 두세요.', 'wipe2', '모두 지우기'); },
