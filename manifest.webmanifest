@@ -6,8 +6,8 @@
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#47697A",
- "theme_color": "#47697A",
+ "background_color": "#F3F2EF",
+ "theme_color": "#F3F2EF",
  "icons": [
   {
    "src": "assets/icon-192.png",
@@ -24,6 +24,18 @@
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
+  }
+ ],
+ "id": "./",
+ "orientation": "portrait",
+ "shortcuts": [
+  {
+   "name": "하자 적기",
+   "url": "./?do=fix"
+  },
+  {
+   "name": "할 일",
+   "url": "./#todo"
   }
  ]
 }
