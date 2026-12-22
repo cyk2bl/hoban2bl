@@ -68,6 +68,7 @@ summary{cursor:pointer;list-style:none} summary::-webkit-details-marker{display:
 .src{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.84rem;margin-top:2px} .src b{color:var(--dark)} .src a{display:inline-flex;align-items:center;min-height:36px;padding:4px 10px;border-radius:8px;background:var(--tint);color:var(--orange-t);font-weight:700}
 .pl{display:flex;align-items:stretch} .pl .row{flex:1;min-width:0;padding-right:4px} .num{color:var(--ink)!important;font-weight:600;letter-spacing:.01em}
 .telb{flex:none;width:54px;display:grid;place-items:center;color:var(--main)} .telb svg{width:42px;height:42px;padding:10px;border-radius:50%;background:var(--tint)} .telb:active svg{background:#F9DEC4}
+.tip{margin:2px 4px 0;font-size:.9rem;color:var(--ink)} .pl .walk{flex:none;display:grid;align-content:center;padding:8px 4px 8px 6px;color:inherit} .pl .walk small{display:block;color:var(--mut,#575553);font-size:.84rem} .pl .walk u{color:var(--orange-t);font-size:.84rem;font-weight:700;text-underline-offset:3px} #toast{white-space:pre-line}
 .walk{text-align:right} .walk b{color:var(--orange-t);font-weight:800} .walk small{font-weight:500}
 .card{background:var(--white);border-radius:var(--r);padding:16px}
 .note{font-size:.82rem;line-height:1.5;color:var(--dark);padding:0 4px}

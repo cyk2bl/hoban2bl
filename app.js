@@ -185,7 +185,7 @@ ${!alone && !S.noins ? `<div class="ins"><button data-act="install"><b>앱으로
   near() {
     const g = I.places[nearG], km = (m) => m < 1000 ? m + 'm' : (m / 1000).toFixed(1) + 'km';
     return { bar: bar('가까운 곳', '', true) + `<div class="seg five" role="tablist">${I.places.map((p, i) => `<button role="tab" data-near="${i}" aria-selected="${i === nearG}">${p.g}</button>`).join('')}</div>`,
-      body: `<div class="pad">${g.s.map((s) => grp(s.h, s.l.map(([n, d, id, m, t, tel]) => `<li class="pl"><a class="row" href="https://place.map.kakao.com/${id}" target="_blank" rel="noopener"><span><b>${n}</b><small>${d}</small>${tel ? `<small class="num">${tel}</small>` : ""}</span><em class="walk"><b>도보 ${t}분</b><small>${km(m)}</small></em></a>${tel ? `<a class="telb" href="tel:${tel}" aria-label="${n}에 전화 걸기">${IC.tel}</a>` : '<i class="telb"></i>'}</li>`).join(''))).join('')}${note(`${g.note}<br>걸어서 4km 안에 있는 곳을 골랐습니다. 시간과 거리는 카카오맵 걷는 길 기준(${I.checked})이고, 동에 따라 조금 다릅니다. 전화번호는 카카오맵에 등록된 대표번호이고, 등록이 없는 곳은 비워 두었습니다. 이름을 누르면 카카오맵이, 전화기를 누르면 전화가 열립니다.`)}</div>` };
+      body: `<div class="pad"><p class="tip">이름을 누르면 주소가 복사됩니다.</p>${g.s.map((s) => grp(s.h, s.l.map(([n, d, id, m, t, tel, addr]) => `<li class="pl"><button class="row" data-copy="${addr}" aria-label="${n} 주소 복사, ${addr}"><span><b>${n}</b><small>${d}</small>${tel ? `<small class="num">${tel}</small>` : ""}</span></button><a class="walk" href="https://place.map.kakao.com/${id}" target="_blank" rel="noopener" aria-label="${n} 지도 보기, 걸어서 ${t}분"><b>도보 ${t}분</b><small>${km(m)}</small><u>지도</u></a>${tel ? `<a class="telb" href="tel:${tel}" aria-label="${n}에 전화 걸기">${IC.tel}</a>` : '<i class="telb"></i>'}</li>`).join(''))).join('')}${note(`${g.note}<br>걸어서 4km 안에 있는 곳을 골랐습니다. 시간과 거리는 카카오맵 걷는 길 기준(${I.checked})이고, 동에 따라 조금 다릅니다. 전화번호는 카카오맵에 등록된 대표번호이고, 등록이 없는 곳은 비워 두었습니다. 지도를 누르면 카카오맵이, 전화기를 누르면 전화가 열립니다.`)}</div>` };
   },
   call() { return { body: `<div class="pad">${grp('전화 걸기', I.calls.map(([n, t, d]) => la(`tel:${t}`, `${n} ${t}`, d)).join(''))}${grp('누리집', I.links.map(([n, h]) => la(h, n)).join(''))}</div>` }; },
   settings() {
@@ -351,6 +351,9 @@ function installSheet() {
   sheet('앱으로 설치하기', `<div class="insh">${window.__ins ? '<div class="btns"><button class="btn" data-act="insgo">설치하기</button></div>' : ios ? step(['사파리에서 공유 단추를 누르세요. 안 보이면 점 세 개(…) 안에 있습니다', '"홈 화면에 추가"를 고르세요', '오른쪽 위 "추가"를 누르세요']) : step(['브라우저 메뉴(점 세 개 또는 줄 세 개)를 누르세요', '"홈 화면에 추가"나 "앱 설치"를 고르세요', '"설치"를 누르세요'])}</div><h3>어떤 앱인가요</h3>${HOW}`);
 }
 const ask = (t, d, act, label) => sheet(t, `<p>${d}</p><div class="btns"><button class="btn line" data-act="close">그대로 두기</button><button class="btn warn" data-act="${act}">${label}</button></div>`);
+async function copyAddr(a) { // 붙여 넣기 좋게 전체 주소만
+  try { await navigator.clipboard.writeText(a); toast(`주소를 복사했습니다\n${a}`); } catch { sheet('주소', `<textarea readonly style="min-height:90px">${esc(a)}</textarea><p class="sub">길게 눌러 복사하세요.</p>`); }
+}
 async function send(title, text, url) {
   try { if (navigator.share) return await navigator.share(url ? { title, text, url } : { title, text }); } catch (e) { if (e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(text + (url ? '\n' + url : '')); toast('복사했습니다. 카카오톡에 붙여 넣으세요.'); } catch { sheet(title, `<textarea readonly style="min-height:220px">${esc(text + (url ? '\n' + url : ''))}</textarea><p class="sub">길게 눌러 복사하세요.</p>`); }
@@ -392,7 +395,7 @@ async function importPdf(file) {
   sheet('읽는 중입니다', '<p id="ptick" aria-live="polite">파일을 여는 중입니다</p><div class="pbar"><i></i></div><p class="sub">사진이 많은 파일은 조금 걸립니다. 이 창을 닫으면 멈춥니다.</p>');
   const go = () => IMP === run && sh.open;
   try {
-    const m = await import('./pdfin.js?v=8'), r = await m.readPdf(file, (n, all) => { if (go()) { $('#ptick').textContent = `${all}쪽 가운데 ${n}쪽을 읽고 있습니다`; $('.pbar i').style.width = n / all * 100 + '%'; } }, go);
+    const m = await import('./pdfin.js?v=9'), r = await m.readPdf(file, (n, all) => { if (go()) { $('#ptick').textContent = `${all}쪽 가운데 ${n}쪽을 읽고 있습니다`; $('.pbar i').style.width = n / all * 100 + '%'; } }, go);
     if (!r || !go()) return; if (!r.list.length) return importSheet('이 PDF에서는 하자 목록을 찾지 못했습니다. 아래에 글로 붙여 넣어 보세요.');
     reviewSheet(r.list, r.scan ? '글자를 읽을 수 없는 PDF라 쪽마다 사진으로 가져왔습니다. 담은 뒤 하나씩 눌러 내용을 적어 주세요.' : '');
   } catch (e) { if (go()) importSheet(e && e.name === 'PasswordException' ? '비밀번호가 걸린 PDF입니다. 비밀번호를 푼 파일로 다시 골라 주세요.' : '파일을 열지 못했습니다. PDF 파일이 맞는지 확인하세요.'); }
@@ -420,7 +423,7 @@ const A = {
   addfix: () => fixForm(null),
   closepop: () => pop.close(),
   importfix: () => importSheet(),
-  async readtxt() { const v = $('#ptxt').value.trim(); if (!v) { $('#ptxt').focus(); return toast('하자 내용을 붙여 넣어 주세요.'); } const l = (await import('./pdfin.js?v=8')).parseText(v); if (!l.length) return toast('하자 내용을 찾지 못했습니다.'); reviewSheet(l); },
+  async readtxt() { const v = $('#ptxt').value.trim(); if (!v) { $('#ptxt').focus(); return toast('하자 내용을 붙여 넣어 주세요.'); } const l = (await import('./pdfin.js?v=9')).parseText(v); if (!l.length) return toast('하자 내용을 찾지 못했습니다.'); reviewSheet(l); },
   impall() { const on = !IMP.list.some((q) => q.on); IMP.list.forEach((q) => { q.on = on; }); $$('[data-imp]').forEach((c) => { c.checked = on; }); impCount(); },
   async impsave() {
     const b = $('[data-act=impsave]'), n = new Date(), at = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`, add = []; b.disabled = true; b.textContent = '담는 중입니다';
@@ -456,7 +459,8 @@ const A = {
   }, how() { sheet('앱 설치 방식', HOW); }, insgo() { sh.close(); A.install(); }
 };
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-act],[data-tool],[data-nav],[data-tab],[data-done],[data-task],[data-deltask],[data-phase],[data-seg],[data-newsg],[data-near],[data-fix],[data-news],[data-dong],[data-pd],[data-pl],[data-fs],[data-fr],[data-car]'); if (!b) return;
+  const b = e.target.closest('[data-copy],[data-act],[data-tool],[data-nav],[data-tab],[data-done],[data-task],[data-deltask],[data-phase],[data-seg],[data-newsg],[data-near],[data-fix],[data-news],[data-dong],[data-pd],[data-pl],[data-fs],[data-fr],[data-car]'); if (!b) return;
+  if (b.dataset.copy) return copyAddr(b.dataset.copy);
   const x = b.dataset, press = (sel) => $$(sel).forEach((q) => q.setAttribute('aria-pressed', q === b));
   if (x.act) return A[x.act]();
   if (x.tab) return tab(x.tab);
