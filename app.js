@@ -274,7 +274,7 @@ addEventListener('popstate', (e) => {
 function welcome() {
   document.title = '우리 2블럭'; $('meta[name=theme-color]').content = '#10151D';
   $('#nav').innerHTML = '';
-  $('#page').innerHTML = `<div class="welcome"><div class="top"><img src="assets/logo.webp" alt="HOBAN SUMMIT" width="520" height="208"><h1>천안 일봉공원 호반써밋<br>센트럴파크 2블럭</h1><a class="addr" href="https://map.kakao.com/link/search/${encodeURIComponent('천안시 동남구 용곡동 474-18')}" target="_blank" rel="noopener">${IC.pin}충남 천안시 동남구 용곡동 474-18 일원</a></div><div class="foot">${me() ? `<button class="btn" data-act="skip">${me().d}동 ${me().ho}호로 들어가기</button><button class="skip" data-act="pick">다른 집 고르기</button>` : '<button class="btn" data-act="pick">동·호수 고르기</button><button class="skip" data-act="skip">먼저 둘러보기</button>'}<small>입주예정자 협의회에서 제작한 앱으로 우리 입주예정자를 위해 만든 앱이며, 호반건설의 공식 앱은 아닙니다.</small></div></div>`;
+  $('#page').innerHTML = `<div class="welcome"><div class="top"><img src="assets/logo.webp" alt="HOBAN SUMMIT" width="520" height="208"><h1>천안 일봉공원 호반써밋<br>센트럴파크 2블럭</h1><a class="addr" href="https://map.kakao.com/link/search/${encodeURIComponent('천안시 동남구 용곡동 474-18')}" target="_blank" rel="noopener">${IC.pin}충남 천안시 동남구 용곡동 474-18 일원</a></div><div class="foot">${me() ? `<button class="btn" data-act="skip">${me().d}동 ${me().ho}호로 들어가기</button><button class="skip" data-act="pick">다른 집 고르기</button>` : '<button class="btn" data-act="pick">동·호수 고르기</button><button class="skip" data-act="skip">먼저 둘러보기</button>'}${!alone && !S.noins ? `<button class="skip put" data-act="install">홈 화면에 앱 아이콘 만들기</button>` : ''}<small>입주예정자 협의회에서 제작한 앱으로 우리 입주예정자를 위해 만든 앱이며, 호반건설의 공식 앱은 아닙니다.</small></div></div>`;
 }
 
 /* ---------- 도구 열기 ---------- */
@@ -344,10 +344,11 @@ ${f && f.log && f.log.length ? `<h3>지난 기록</h3>${f.log.map(([d, s]) => `<
 const shrink = (file) => new Promise((ok, no) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { const k = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', .8)); }; im.onerror = no; im.src = u; });
 // 설치가 무엇인지 먼저 알린다: 스토어 앱이 아니라 인터넷 주소로 여는 웹앱
 const HOW = `<div class="nb">플레이스토어나 앱스토어에서 받는 앱이 아닙니다. 인터넷 주소로 여는 앱을 홈 화면에 아이콘으로 두는 방식이라 바로가기와 비슷합니다.</div><ul class="dots"><li>주소창 없이 전체 화면으로 열립니다.</li><li>한 번 연 화면은 인터넷이 끊겨도 대부분 열립니다.</li><li>새 내용은 앱을 열 때 저절로 바뀝니다. 따로 업데이트하지 않습니다.</li><li>회원가입이 없고 연락처나 위치를 요구하지 않습니다. 적은 내용은 이 휴대폰에만 남습니다.</li><li>지울 때는 다른 앱처럼 아이콘을 길게 눌러 지웁니다. 기록도 지워질 수 있으니 설정에서 파일로 먼저 받아 두세요.</li><li>아이폰은 사파리에서 적은 기록이 설치한 앱으로 넘어가지 않습니다. 설치한 다음에 적거나, 설정에서 파일로 옮기세요.</li></ul>`;
+const inKakao = /KAKAOTALK/i.test(navigator.userAgent), outUrl = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(I.base + 'hoban2bl/?install=1');
 function installSheet() {
   const ua = navigator.userAgent, ios = /iPhone|iPad/.test(ua), step = (l) => `<ol class="how">${l.map((x) => `<li>${x}</li>`).join('')}</ol>`;
-  if (/KAKAOTALK/i.test(ua)) return sheet('앱으로 설치하기', `<p>카카오톡 안에서는 설치할 수 없습니다. 휴대폰 브라우저로 먼저 여세요.</p><div class="btns"><a class="btn" href="kakaotalk://web/openExternal?url=${encodeURIComponent(I.base + 'hoban2bl/')}">브라우저로 열기</a></div>`);
-  sheet('앱으로 설치하기', `${HOW}<h3>설치하는 법</h3>${window.__ins ? '<div class="btns"><button class="btn" data-act="insgo">설치하기</button></div>' : ios ? step(['사파리의 공유 단추를 누르세요', '"홈 화면에 추가"를 고르세요', '오른쪽 위 "추가"를 누르세요']) : step(['브라우저 메뉴(점 세 개 또는 줄 세 개)를 누르세요', '"홈 화면에 추가"나 "앱 설치"를 고르세요', '"설치"를 누르세요'])}`);
+  if (inKakao) return sheet('앱으로 설치하기', `<p>카카오톡 안에서는 설치할 수 없습니다. 휴대폰 브라우저로 먼저 여세요.</p><div class="btns"><a class="btn" href="${outUrl}">브라우저로 열기</a></div>`);
+  sheet('앱으로 설치하기', `<div class="insh">${window.__ins ? '<div class="btns"><button class="btn" data-act="insgo">설치하기</button></div>' : ios ? step(['사파리에서 공유 단추를 누르세요. 안 보이면 점 세 개(…) 안에 있습니다', '"홈 화면에 추가"를 고르세요', '오른쪽 위 "추가"를 누르세요']) : step(['브라우저 메뉴(점 세 개 또는 줄 세 개)를 누르세요', '"홈 화면에 추가"나 "앱 설치"를 고르세요', '"설치"를 누르세요'])}</div><h3>어떤 앱인가요</h3>${HOW}`);
 }
 const ask = (t, d, act, label) => sheet(t, `<p>${d}</p><div class="btns"><button class="btn line" data-act="close">그대로 두기</button><button class="btn warn" data-act="${act}">${label}</button></div>`);
 async function send(title, text, url) {
@@ -391,7 +392,7 @@ async function importPdf(file) {
   sheet('읽는 중입니다', '<p id="ptick" aria-live="polite">파일을 여는 중입니다</p><div class="pbar"><i></i></div><p class="sub">사진이 많은 파일은 조금 걸립니다. 이 창을 닫으면 멈춥니다.</p>');
   const go = () => IMP === run && sh.open;
   try {
-    const m = await import('./pdfin.js?v=7'), r = await m.readPdf(file, (n, all) => { if (go()) { $('#ptick').textContent = `${all}쪽 가운데 ${n}쪽을 읽고 있습니다`; $('.pbar i').style.width = n / all * 100 + '%'; } }, go);
+    const m = await import('./pdfin.js?v=8'), r = await m.readPdf(file, (n, all) => { if (go()) { $('#ptick').textContent = `${all}쪽 가운데 ${n}쪽을 읽고 있습니다`; $('.pbar i').style.width = n / all * 100 + '%'; } }, go);
     if (!r || !go()) return; if (!r.list.length) return importSheet('이 PDF에서는 하자 목록을 찾지 못했습니다. 아래에 글로 붙여 넣어 보세요.');
     reviewSheet(r.list, r.scan ? '글자를 읽을 수 없는 PDF라 쪽마다 사진으로 가져왔습니다. 담은 뒤 하나씩 눌러 내용을 적어 주세요.' : '');
   } catch (e) { if (go()) importSheet(e && e.name === 'PasswordException' ? '비밀번호가 걸린 PDF입니다. 비밀번호를 푼 파일로 다시 골라 주세요.' : '파일을 열지 못했습니다. PDF 파일이 맞는지 확인하세요.'); }
@@ -419,7 +420,7 @@ const A = {
   addfix: () => fixForm(null),
   closepop: () => pop.close(),
   importfix: () => importSheet(),
-  async readtxt() { const v = $('#ptxt').value.trim(); if (!v) { $('#ptxt').focus(); return toast('하자 내용을 붙여 넣어 주세요.'); } const l = (await import('./pdfin.js?v=7')).parseText(v); if (!l.length) return toast('하자 내용을 찾지 못했습니다.'); reviewSheet(l); },
+  async readtxt() { const v = $('#ptxt').value.trim(); if (!v) { $('#ptxt').focus(); return toast('하자 내용을 붙여 넣어 주세요.'); } const l = (await import('./pdfin.js?v=8')).parseText(v); if (!l.length) return toast('하자 내용을 찾지 못했습니다.'); reviewSheet(l); },
   impall() { const on = !IMP.list.some((q) => q.on); IMP.list.forEach((q) => { q.on = on; }); $$('[data-imp]').forEach((c) => { c.checked = on; }); impCount(); },
   async impsave() {
     const b = $('[data-act=impsave]'), n = new Date(), at = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`, add = []; b.disabled = true; b.textContent = '담는 중입니다';
@@ -449,7 +450,10 @@ const A = {
   restore: () => $('#rf').click(),
   wipe() { ask('기록을 모두 지울까요?', '되돌릴 수 없습니다. 필요하면 먼저 설정에서 파일로 받아 두세요.', 'wipe2', '모두 지우기'); },
   async wipe2() { localStorage.removeItem(KEY); await ph('readwrite', (s) => s.clear()).catch(() => {}); location.hash = ''; location.reload(); },
-  install() { installSheet(); }, how() { sheet('앱 설치 방식', HOW); }, async insgo() { const p = window.__ins; if (!p) return; window.__ins = null; sh.close(); p.prompt(); }
+  async install() { // 한 번 눌러 바로 설치 창. 안 되는 브라우저만 방법을 보여 준다
+    if (inKakao) { location.href = outUrl; setTimeout(() => { if (!document.hidden) installSheet(); }, 1500); return; }
+    const p = window.__ins; if (!p) return installSheet(); window.__ins = null; p.prompt(); const c = await p.userChoice.catch(() => null); if (c && c.outcome !== 'accepted') toast('설정에서 언제든 설치할 수 있습니다');
+  }, how() { sheet('앱 설치 방식', HOW); }, insgo() { sh.close(); A.install(); }
 };
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-act],[data-tool],[data-nav],[data-tab],[data-done],[data-task],[data-deltask],[data-phase],[data-seg],[data-newsg],[data-near],[data-fix],[data-news],[data-dong],[data-pd],[data-pl],[data-fs],[data-fr],[data-car]'); if (!b) return;
@@ -503,10 +507,11 @@ document.addEventListener('change', async (e) => {
   } catch { toast('이 앱에서 받은 기록 파일이 아닙니다.'); }
 });
 document.addEventListener('change', (e) => { const k = e.target.dataset.date; if (k) { S[k] = e.target.value; save(); render(true); toast('날짜를 저장했습니다'); } });
-addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__ins = e; });
-addEventListener('appinstalled', () => { S.noins = true; save(); render(true); });
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__ins = e; if (sh.open && $('.insh', sh)) installSheet(); });
+addEventListener('appinstalled', () => { S.noins = true; save(); if (sh.open) sh.close(); render(true); toast('홈 화면에 아이콘이 생겼습니다'); });
 addEventListener('pagehide', () => { if (save.t) save(); }); // 쓰다 만 메모만 마저 저장
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-render(); loadNews();
+render(); if (!alone && new URLSearchParams(location.search).has('install')) { history.replaceState(history.state, '', location.pathname + location.hash); installSheet(); } // 카카오톡에서 넘어온 경우
+loadNews();
 if (seen && new URLSearchParams(location.search).get('do') === 'fix') { history.replaceState({ n: 0 }, '', './#fix'); show('fix'); fixForm(null); }
 })();

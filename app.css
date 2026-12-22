@@ -225,3 +225,4 @@ html.big .who b{font-size:1.28rem}
 
 .dots{display:grid;gap:9px;margin-top:14px;padding-left:18px;list-style:disc} .dots li{line-height:1.55} .dots li::marker{color:var(--main)}
 .dots + h3{margin-top:24px}
+.put{text-decoration:underline;text-underline-offset:4px} .insh + h3{margin-top:26px}
