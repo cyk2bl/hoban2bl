@@ -66,6 +66,8 @@ small,.sub{font-size:.84rem;color:var(--dark);line-height:1.4}
 summary{cursor:pointer;list-style:none} summary::-webkit-details-marker{display:none} summary .chev{transform:rotate(135deg);margin-right:6px;transition:transform .15s} [open] > summary .chev{transform:rotate(-45deg)}
 .dt{padding:0 14px 14px;display:grid;gap:9px;font-size:.95rem;line-height:1.6;-webkit-user-select:text;user-select:text} .dot{display:grid;gap:4px} .dot li{padding-left:13px;position:relative} .dot li::before{content:"";position:absolute;left:1px;top:.65em;width:5px;height:5px;border-radius:50%;background:var(--orange)}
 .src{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.84rem;margin-top:2px} .src b{color:var(--dark)} .src a{display:inline-flex;align-items:center;min-height:36px;padding:4px 10px;border-radius:8px;background:var(--tint);color:var(--orange-t);font-weight:700}
+.pl{display:flex;align-items:stretch} .pl .row{flex:1;min-width:0;padding-right:4px} .num{color:var(--ink)!important;font-weight:600;letter-spacing:.01em}
+.telb{flex:none;width:54px;display:grid;place-items:center;color:var(--main)} .telb svg{width:42px;height:42px;padding:10px;border-radius:50%;background:var(--tint)} .telb:active svg{background:#F9DEC4}
 .walk{text-align:right} .walk b{color:var(--orange-t);font-weight:800} .walk small{font-weight:500}
 .card{background:var(--white);border-radius:var(--r);padding:16px}
 .note{font-size:.82rem;line-height:1.5;color:var(--dark);padding:0 4px}
@@ -92,10 +94,13 @@ summary{cursor:pointer;list-style:none} summary::-webkit-details-marker{display:
 .hero{position:relative;color:var(--white)}
 .hero.day{color:var(--deep)}
 .hero.none{background:var(--deep)}
-.hbar{position:absolute;z-index:1;inset:0 0 auto 0;display:flex;align-items:flex-start;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 6px 0 var(--pad)}
+.hbar{gap:8px;position:absolute;z-index:1;inset:0 0 auto 0;display:flex;align-items:flex-start;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 6px 0 var(--pad)}
 .who b{display:block;font-size:1.5rem;font-weight:800;letter-spacing:-.04em;line-height:1.2;white-space:nowrap}
 .who small{color:inherit;font-weight:600;font-size:.92rem}
 .fc{display:block;width:100%} .fc svg{width:100%;height:auto}
+.fc.d3{position:relative;aspect-ratio:390/350;overflow:hidden;background:#F1E9DF} .fc.d3 svg{position:absolute;inset:0;height:100%}
+.c3{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s;touch-action:pan-y;cursor:grab} .on3 .c3{opacity:1} .on3 svg{visibility:hidden}
+.fc.d3::after{content:"";position:absolute;inset:0 0 auto;height:42%;pointer-events:none} .fc.d3::after{background:var(--sky);-webkit-mask:linear-gradient(#000 24%,rgba(0,0,0,.7) 50%,transparent);mask:linear-gradient(#000 24%,rgba(0,0,0,.7) 50%,transparent)}
 .fc.pic{height:240px;background:url(assets/home.webp) center 70%/cover}
 .hero.none .hbar{background:linear-gradient(rgba(16,21,29,.8),rgba(16,21,29,0));padding-bottom:30px}
 .dday{flex:none;margin:4px 0 0 auto;min-height:38px;padding:5px 11px;white-space:nowrap;border-radius:var(--r);background:var(--white);color:var(--deep);font-weight:700;font-size:.84rem}
@@ -215,4 +220,8 @@ input[type=checkbox]{flex:none;width:22px;height:22px;accent-color:var(--main);m
 [data-dir=tab]::view-transition-new(page){animation:fi .16s} [data-dir=tab]::view-transition-old(page){animation:fo .16s}
 [data-dir=push] #page.in{animation:inR .28s cubic-bezier(.2,.8,.2,1)} [data-dir=pop] #page.in{animation:inL .28s} [data-dir=tab] #page.in{animation:fi .16s}
 @media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
+html.big .who b{font-size:1.28rem}
 @media (max-width:350px){.apps button,.quick button{font-size:.74rem}.who b{font-size:1.4rem}.who{min-width:0}html.big .who b{font-size:1.15rem;white-space:normal}html.big .who small,html.big .dday{font-size:.74rem}}
+
+.dots{display:grid;gap:9px;margin-top:14px;padding-left:18px;list-style:disc} .dots li{line-height:1.55} .dots li::marker{color:var(--main)}
+.dots + h3{margin-top:24px}

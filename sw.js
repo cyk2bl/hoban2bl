@@ -1,6 +1,6 @@
 /* 인터넷이 되면 늘 새것을, 안 되면 저장해 둔 것을 보여 준다. */
-const C = 'hoban2bl-6';
-const CORE = ['./', 'index.html', 'app.css?v=6', 'app.js?v=6', 'dress.js?v=6', 'data.js?v=6', 'units.js?v=6', 'manifest.webmanifest', 'notice.json', 'assets/welcome.webp', 'assets/logo.webp'];
+const C = 'hoban2bl-7';
+const CORE = ['./', 'index.html', 'app.css?v=7', 'app.js?v=7', 'dress.js?v=7', 'home3d.js?v=7', 'data.js?v=7', 'units.js?v=7', 'manifest.webmanifest', 'notice.json', 'assets/welcome.webp', 'assets/logo.webp'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(C).then((c) => c.addAll(CORE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith('hoban2bl-') && x !== C).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
