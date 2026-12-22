@@ -91,7 +91,7 @@ small,.sub{font-size:.84rem;color:var(--dark);line-height:1.4}
 .who small{color:inherit;font-weight:600;font-size:.92rem}
 .fc{display:block;width:100%} .fc svg{width:100%;height:auto}
 .fc.pic{height:240px;background:url(assets/welcome.webp) center 62%/cover}
-.hero.none .hbar{background:linear-gradient(rgba(60,57,54,.85),rgba(60,57,54,0));padding-bottom:40px}
+.hero.none .hbar{background:linear-gradient(rgba(214,96,0,.95),rgba(214,96,0,.8) 60%,rgba(214,96,0,0));padding-bottom:40px}
 .dday{flex:none;margin:4px 0 0 auto;min-height:38px;padding:5px 11px;white-space:nowrap;border-radius:var(--r);background:var(--white);color:var(--deep);font-weight:700;font-size:.84rem}
 .ins{display:flex;align-items:center;background:var(--deep);color:var(--white);padding:0 4px 0 var(--pad)}
 .ins > button:first-child{flex:1;padding:9px 0} .ins b{display:block;font-size:.95rem} .ins small{color:var(--ivory);font-size:.8rem}
