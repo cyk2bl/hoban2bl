@@ -106,7 +106,7 @@ const dueOf = (t) => { if (!t.due || !S[t.due[0]]) return null; const d = plus(S
 const taskLi = (t) => { const on = !!S.done[t.id], due = !on && dueOf(t); return `<li class="task ${on ? 'done' : ''}"><button class="win" data-done="${t.id}" role="checkbox" aria-checked="${on}" aria-label="${esc(t.t)} 마침"><i></i></button><button class="row" data-task="${t.id}"><span><b>${esc(t.t)}</b>${due ? `<small class="due">${due}</small>` : ''}</span><i class="chev"></i></button></li>`; };
 const FX = ['접수함', '보수 중', '확인할 차례', '다시 요청', '확인 끝'];
 const alone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-let carH = 190, seg = 0, phase = -1;
+let carH = 190, seg = 0, phase = -1, nearG = 0, newsG = 0;
 const needHome = (t) => ({ bar: bar(t), body: `<div class="blank">${IC.my}<b>우리 집을 먼저 골라 주세요</b><p>평면도와 창 크기, 햇빛이 우리 집에 맞게 나옵니다.</p><button class="btn" data-act="pick">동·호수 고르기</button></div>` });
 
 /* ---------- 화면 ---------- */
@@ -142,7 +142,7 @@ ${!alone && !S.noins ? `<div class="ins"><button data-act="install"><b>앱으로
   fix() {
     return { bar: bar('하자 장부', S.fix.length ? ib('sharefix', 'share', '목록 보내기') : ''), fab: `<button class="fab" data-act="addfix">${IC.cam}하자 적기</button>`,
       body: `<div class="pad fabpad">${S.fix.length ? `<ul class="grp">${S.fix.map((f) => `<li><button class="fx" data-fix="${f.id}">${f.p ? `<img data-ph="${f.id}" alt="">` : `<i class="ph0">${IC.cam}</i>`}<span><b>${esc(f.t)}</b><small>${esc(f.r)}, ${kd(day(f.at))}</small></span><em class="tag s${f.s}">${FX[f.s]}</em></button></li>`).join('')}</ul>` : `<div class="blank sm">${IC.fix}<b>아직 적은 하자가 없습니다</b><p>채들 앱에 접수한 하자를 사진과 함께 옮겨 적고, 고쳐졌는지 확인하세요.</p></div>`}
-<ul class="grp">${li('data-act="importfix"', 'PDF에서 목록 불러오기', '사전점검 보고서나 전에 받은 하자 파일', { i: 'file' })}${toolLi('haja')}${toolLi('finder')}${li('data-nav="warranty"', '고쳐 달라고 할 수 있는 기간', '', { i: 'ready' })}</ul>${note('하자 접수는 채들 앱에서 해야 합니다. 여기는 내가 확인하려고 적는 곳입니다.')}</div>` };
+<ul class="grp">${li('data-act="importfix"', 'PDF에서 목록 불러오기', '사전점검 보고서나 전에 받은 하자 파일', { i: 'file' })}${toolLi('haja')}${toolLi('finder')}${li('data-nav="warranty"', '고쳐 달라고 할 수 있는 기간', '2년, 3년, 5년, 10년과 법 근거', { i: 'ready' })}</ul>${note('하자 접수는 채들 앱에서 해야 합니다. 여기는 내가 확인하려고 적는 곳입니다.')}</div>` };
   },
   complex() {
     return { bar: bar('우리 단지', '<span class="bs">15개 동, 1,284세대</span>'), cls: 'cx', body: `${siteMap()}<div class="cxp"><div class="mapinfo" id="mapinfo" aria-live="polite">${mapInfo(S.home ? S.home.d : null)}</div><div class="quick">${[['fac', 'gym', '시설'], ['park', 'car', '주차 높이'], ['near', 'pin', '가까운 곳'], ['call', 'tel', '전화']].map(([r, i, n]) => `<button data-nav="${r}"><i>${IC[i]}</i>${n}</button>`).join('')}</div></div>` };
@@ -153,11 +153,24 @@ ${!alone && !S.noins ? `<div class="ins"><button data-act="install"><b>앱으로
 <h2 class="gh">우리 집 날짜</h2><ul class="grp"><li><label class="row"><span><b>이삿날</b></span><input type="date" data-date="move" value="${S.move}"></label></li><li><label class="row"><span><b>잔금 내는 날</b></span><input type="date" data-date="pay" value="${S.pay}"></label></li></ul>
 <h2 class="gh">신고와 등기 기한</h2><ul class="grp">${I.tasks.filter((t) => t.due).map((t) => li(`data-task="${t.id}"`, t.t, dueOf(t) || (t.due[0] === 'move' ? '이삿날을 넣으면 나옵니다' : '잔금일을 넣으면 나옵니다'))).join('')}</ul></div>` };
   },
-  news() { return { body: `<div class="pad">${NEWS.length ? `<ul class="grp">${NEWS.map((q) => li(`data-news="${esc(q.id)}"`, esc(q.title), kd(day(q.date)), S.read[q.id] ? {} : { v: '<i class="new">새 글</i>' })).join('')}</ul>` : `<div class="blank sm">${IC.bell}<b>지금은 공지사항이 없습니다</b></div>`}</div>` }; },
-  warranty() { return { body: `<div class="pad"><ul class="grp">${I.warranty.map(([y, t]) => `<li><div class="row"><strong class="yr">${y}년</strong><span>${t}</span></div></li>`).join('')}</ul>${note('세대 안은 집을 넘겨받은 날부터, 함께 쓰는 곳은 사용검사일부터 셉니다. 공동주택관리법 시행령 별표 4를 쉽게 줄인 것입니다.')}</div>` }; },
+  news() {
+    const l = NEWS.filter((q) => !newsG || q.from === FROM[newsG]);
+    return { bar: bar('공지사항') + `<div class="seg three" role="tablist">${['모두', '입예협 소식', '입대위 소식'].map((s, i) => `<button role="tab" data-newsg="${i}" aria-selected="${i === newsG}">${s}</button>`).join('')}</div>`,
+      body: `<div class="pad">${l.length ? `<ul class="grp">${l.map((q) => li(`data-news="${esc(q.id)}"`, esc(q.title), `${FROMT[q.from] || '앱 소식'}, ${kd(day(q.date))}`, S.read[q.id] ? {} : { v: '<i class="new">새 글</i>' })).join('')}</ul>` : `<div class="blank sm">${IC.bell}${newsG === 2 ? '<b>아직 입대위 소식이 없습니다</b><p>입주자대표회의는 입주가 시작된 뒤에 꾸려집니다. 꾸려지면 여기에서 알려 드립니다.</p>' : `<b>아직 ${newsG ? '입예협 ' : ''}소식이 없습니다</b><p>새 소식이 올라오면 앱을 열 때 먼저 띄워 드립니다.</p>`}</div>`}${note('입예협은 입주예정자협의회, 입대위는 입주자대표회의입니다.')}</div>` };
+  },
+  warranty() {
+    const src = (l) => `<p class="src"><b>근거</b>${l.map(([n, u]) => `<a href="https://www.law.go.kr/법령/${u}" target="_blank" rel="noopener">${n}</a>`).join('')}</p>`;
+    return { body: `<div class="pad"><div class="grp">${I.warranty.map((w) => `<details><summary class="row"><strong class="yr">${w.y}년</strong><span><b>${w.t}</b><small>함께 쓰는 곳은 ${w.end}쯤까지</small></span><i class="chev"></i></summary><div class="dt"><ul class="dot">${w.l.map((x) => `<li>${x}</li>`).join('')}</ul>${src([[w.src, w.y === 10 ? '공동주택관리법시행령/제36조' : '공동주택관리법시행령']])}</div></details>`).join('')}</div>${note('우리 집 안은 집을 넘겨받은 날부터 셉니다. 함께 쓰는 곳의 끝나는 때는 사용검사 예정일(2027년 4월 30일)로 셈한 것이라 바뀔 수 있습니다.')}
+<h2 class="gh">법에서 정한 내용</h2><div class="grp">${I.law.map((s) => `<details><summary class="row"><span><b>${s.h}</b></span><i class="chev"></i></summary><div class="dt">${s.p.map((x) => `<p>${x}</p>`).join('')}${src(s.src)}</div></details>`).join('')}</div>
+<ul class="grp">${la('https://www.adc.go.kr/', '하자심사·분쟁조정위원회', '하자 판정과 조정 신청')}${toolLi('haja')}</ul>${note(`${I.checked}에 국가법령정보센터의 법령을 확인해 쉬운 말로 옮겼습니다. 법률 자문이 아니니 다툼이 있으면 원문과 전문가를 확인하세요.`)}</div>` };
+  },
   fac() { return { body: `<div class="pad"><div class="fac">${I.facilities.map((f) => `<div><img src="assets/fac/${f.img}.webp" alt="" width="418" height="370"><b>${f.n}</b><small>${f.d}</small></div>`).join('')}</div>${note(`그림은 AI로 그려 실제와 다릅니다. 204동과 212동 쪽에 있고, 여는 시간과 이용료는 입주 뒤 정해집니다. 그 밖에 ${I.others}이 있습니다.`)}</div>` }; },
   park() { return { body: `<div class="pad"><div class="card"><label class="carl" for="carh">내 차 높이</label><div class="stepr"><button data-car="-5" aria-label="5센티 낮게">−</button><span><input type="number" id="carh" inputmode="numeric" min="100" max="450" value="${carH}">cm</span><button data-car="5" aria-label="5센티 높게">+</button></div></div><div class="grp park" id="parkout">${parkOut()}</div>${note('2022년 입주자모집공고에 적힌 높이입니다. 배관 때문에 더 낮은 곳이 있을 수 있으니 현장 표지를 확인하세요. 루프박스와 짐 높이도 더하세요.')}</div>` }; },
-  near() { return { body: `<div class="pad">${I.places.map((g) => grp(g.g, g.l.map(([n, d, id]) => la(`https://place.map.kakao.com/${id}`, n, d)).join(''))).join('')}${note('누르면 카카오맵이 열립니다.')}</div>` }; },
+  near() {
+    const g = I.places[nearG], km = (m) => m < 1000 ? m + 'm' : (m / 1000).toFixed(1) + 'km';
+    return { bar: bar('가까운 곳', '', true) + `<div class="seg five" role="tablist">${I.places.map((p, i) => `<button role="tab" data-near="${i}" aria-selected="${i === nearG}">${p.g}</button>`).join('')}</div>`,
+      body: `<div class="pad">${g.s.map((s) => grp(s.h, s.l.map(([n, d, id, m, t]) => `<li><a class="row" href="https://place.map.kakao.com/${id}" target="_blank" rel="noopener"><span><b>${n}</b><small>${d}</small></span><em class="walk"><b>도보 ${t}분</b><small>${km(m)}</small></em><i class="chev"></i></a></li>`).join(''))).join('')}${note(`${g.note}<br>걸어서 4km 안에 있는 곳을 골랐습니다. 시간과 거리는 카카오맵 걷는 길 기준(${I.checked})이고, 동에 따라 조금 다릅니다. 누르면 카카오맵이 열립니다.`)}</div>` };
+  },
   call() { return { body: `<div class="pad">${grp('전화 걸기', I.calls.map(([n, t, d]) => la(`tel:${t}`, `${n} ${t}`, d)).join(''))}${grp('누리집', I.links.map(([n, h]) => la(h, n)).join(''))}</div>` }; },
   settings() {
     const u = me();
@@ -195,9 +208,9 @@ function parkOut() {
 }
 
 /* ---------- 이동: 위 막대와 아래 메뉴는 그대로, 가운데만 넘어간다 ---------- */
-const TAB = [['start', '처음으로'], ['home', '홈'], ['my', '우리 집'], ['todo', '할 일'], ['fix', '하자'], ['complex', '단지']];
-const TICON = { todo: 'ready', start: 'first' };
-const SUB = { news: ['공지사항', 'home'], plan: ['일정', 'home'], settings: ['설정', 'home'], about: ['앱 정보', 'settings'], warranty: ['보수 기간', 'fix'], fac: ['함께 쓰는 시설', 'complex'], park: ['주차 높이', 'complex'], near: ['가까운 곳', 'complex'], call: ['전화와 누리집', 'complex'] };
+const TAB = [['start', '처음으로'], ['news', '공지사항'], ['home', '홈'], ['my', '우리 집'], ['todo', '할 일'], ['fix', '하자'], ['complex', '단지']];
+const TICON = { todo: 'ready', start: 'first', news: 'bell' };
+const SUB = { plan: ['일정', 'home'], settings: ['설정', 'home'], about: ['앱 정보', 'settings'], warranty: ['고쳐 달라고 할 수 있는 기간', 'fix'], fac: ['함께 쓰는 시설', 'complex'], park: ['주차 높이', 'complex'], near: ['가까운 곳', 'complex'], call: ['전화와 누리집', 'complex'] };
 const tabOf = (r) => { while (SUB[r]) r = SUB[r][1]; return r; };
 const route = () => { const h = location.hash.slice(1), r = h === 'ready' ? 'todo' : h; return V[r] || r === 'start' ? r : 'home'; };
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -210,13 +223,14 @@ function render(keep) {
   if (!seen || cur === 'start') return welcome();
   const y = keep && $('#view') ? $('#view').scrollTop : 0, x = keep && $('#page .hs') ? $('#page .hs').scrollLeft : 0, v = V[cur]();
   $('#page').innerHTML = `${v.bar || (SUB[cur] ? bar(SUB[cur][0], '', true) : '')}<div id="view" class="${v.cls || ''}">${v.body}</div>${v.fab || ''}`;
-  $('#nav').innerHTML = TAB.map(([k, n]) => `<button data-tab="${k}" ${k === tabOf(cur) ? 'aria-current="page"' : ''}>${IC[TICON[k] || k]}${n}</button>`).join('');
+  drawNav();
   document.title = cur === 'home' ? '우리 2블럭' : `${SUB[cur] ? SUB[cur][0] : TAB.find((t) => t[0] === cur)[1]} - 우리 2블럭`;
   $('meta[name=theme-color]').content = cur === 'home' && me() ? sky().a : '#F3F2EF';
   $('#view').scrollTop = y;
   const hs = $('#page .hs'); if (hs) { hs.scrollLeft = x; const on = $('[aria-pressed=true]', hs); if (on && (on.offsetLeft < hs.scrollLeft || on.offsetLeft + on.offsetWidth > hs.scrollLeft + hs.clientWidth)) hs.scrollLeft = on.offsetLeft - 20; }
   $$('[data-ph]').forEach(async (im) => { const p = await phGet(im.dataset.ph).catch(() => null); if (p) im.src = p; else im.remove(); });
 }
+function drawNav() { const fresh = NEWS.some((q) => !S.read[q.id]); $('#nav').innerHTML = TAB.map(([k, n]) => `<button data-tab="${k}" ${k === tabOf(cur) ? 'aria-current="page"' : ''}>${IC[TICON[k] || k]}${n}${k === 'news' && fresh ? '<i class="dotn" aria-label="새 글"></i>' : ''}</button>`).join(''); }
 function show(r, dir) {
   if ($('#view')) kept[cur] = $('#view').scrollTop;
   cur = r;
@@ -325,20 +339,21 @@ function toast(m) { const t = $('#toast'); t.textContent = m; (sh.open ? sh : do
 sh.addEventListener('close', () => document.body.append($('#toast')));
 
 /* ---------- 공지사항: notice.json 을 고쳐 올리면 새로 열 때 뜬다 ---------- */
+const FROM = ['', '입예협', '입대위'], FROMT = { 입예협: '입예협 소식', 입대위: '입대위 소식' };
 let NEWS = [], shown = new Set(), newsAt = 0;
 const pop = $('#pop');
 async function loadNews() {
   newsAt = Date.now(); let a; try { a = await (await fetch('notice.json?t=' + newsAt, { cache: 'no-store' })).json(); } catch { return; }
-  NEWS = (Array.isArray(a) ? a : []).filter((q) => q && q.id && q.title && /^\d{4}-\d\d-\d\d$/.test(q.date) && day(q.date) <= today() && !(q.until && day(q.until) < today())).sort((p, q) => q.date.localeCompare(p.date));
-  if (seen && ['home', 'news'].includes(cur) && $('#tool').hidden) render(true);
+  NEWS = (Array.isArray(a) ? a : []).filter((q) => q && q.id && q.title && /^\d{4}-\d\d-\d\d$/.test(q.date) && day(q.date) <= today()).sort((p, q) => q.date.localeCompare(p.date));
+  if (seen && cur !== 'start') { if (['home', 'news'].includes(cur) && $('#tool').hidden) render(true); else drawNav(); }
   popNews();
 }
 function newsBody(q) { return `<div class="nb">${esc(q.body || '')}</div>${/^https:\/\//.test(q.link || '') ? `<a class="btn line" href="${esc(q.link)}" target="_blank" rel="noopener">${esc(q.linkText || '자세히 보기')}</a>` : ''}`; }
 function popNews() {
   if (pop.open || sh.open || !$('#tool').hidden) return;
-  const q = NEWS.find((n) => n.popup !== false && !shown.has(n.id) && !(S.hide[n.id] > Date.now())); if (!q) return;
+  const q = NEWS.find((n) => n.popup !== false && !(n.until && day(n.until) < today()) && !shown.has(n.id) && !(S.hide[n.id] > Date.now())); if (!q) return;
   shown.add(q.id); S.read[q.id] = 1; save();
-  pop.innerHTML = `<div class="ph"><small>공지사항</small><h2 id="popt">${esc(q.title)}</h2></div><div class="pb">${newsBody(q)}</div><div class="pf"><label><input type="checkbox" data-hide="1" data-id="${esc(q.id)}">오늘 하루 안 보기</label><label><input type="checkbox" data-hide="7" data-id="${esc(q.id)}">7일간 안 보기</label></div><button class="btn" data-act="closepop">닫기</button>`;
+  pop.innerHTML = `<div class="ph"><small>${FROMT[q.from] || '앱 소식'}</small><h2 id="popt">${esc(q.title)}</h2></div><div class="pb">${newsBody(q)}</div><div class="pf"><label><input type="checkbox" data-hide="1" data-id="${esc(q.id)}">오늘 하루 안 보기</label><label><input type="checkbox" data-hide="7" data-id="${esc(q.id)}">7일간 안 보기</label></div><button class="btn" data-act="closepop">닫기</button>`;
   pop.showModal(); $('.btn[data-act]', pop).focus({ preventScroll: true });
 }
 pop.addEventListener('close', () => { if (seen && cur !== 'start') render(true); popNews(); });
@@ -357,7 +372,7 @@ async function importPdf(file) {
   sheet('읽는 중입니다', '<p id="ptick" aria-live="polite">파일을 여는 중입니다</p><div class="pbar"><i></i></div><p class="sub">사진이 많은 파일은 조금 걸립니다. 이 창을 닫으면 멈춥니다.</p>');
   const go = () => IMP === run && sh.open;
   try {
-    const m = await import('./pdfin.js?v=5'), r = await m.readPdf(file, (n, all) => { if (go()) { $('#ptick').textContent = `${all}쪽 가운데 ${n}쪽을 읽고 있습니다`; $('.pbar i').style.width = n / all * 100 + '%'; } }, go);
+    const m = await import('./pdfin.js?v=6'), r = await m.readPdf(file, (n, all) => { if (go()) { $('#ptick').textContent = `${all}쪽 가운데 ${n}쪽을 읽고 있습니다`; $('.pbar i').style.width = n / all * 100 + '%'; } }, go);
     if (!r || !go()) return; if (!r.list.length) return importSheet('이 PDF에서는 하자 목록을 찾지 못했습니다. 아래에 글로 붙여 넣어 보세요.');
     reviewSheet(r.list, r.scan ? '글자를 읽을 수 없는 PDF라 쪽마다 사진으로 가져왔습니다. 담은 뒤 하나씩 눌러 내용을 적어 주세요.' : '');
   } catch (e) { if (go()) importSheet(e && e.name === 'PasswordException' ? '비밀번호가 걸린 PDF입니다. 비밀번호를 푼 파일로 다시 골라 주세요.' : '파일을 열지 못했습니다. PDF 파일이 맞는지 확인하세요.'); }
@@ -385,7 +400,7 @@ const A = {
   addfix: () => fixForm(null),
   closepop: () => pop.close(),
   importfix: () => importSheet(),
-  async readtxt() { const v = $('#ptxt').value.trim(); if (!v) { $('#ptxt').focus(); return toast('하자 내용을 붙여 넣어 주세요.'); } const l = (await import('./pdfin.js?v=5')).parseText(v); if (!l.length) return toast('하자 내용을 찾지 못했습니다.'); reviewSheet(l); },
+  async readtxt() { const v = $('#ptxt').value.trim(); if (!v) { $('#ptxt').focus(); return toast('하자 내용을 붙여 넣어 주세요.'); } const l = (await import('./pdfin.js?v=6')).parseText(v); if (!l.length) return toast('하자 내용을 찾지 못했습니다.'); reviewSheet(l); },
   impall() { const on = !IMP.list.some((q) => q.on); IMP.list.forEach((q) => { q.on = on; }); $$('[data-imp]').forEach((c) => { c.checked = on; }); impCount(); },
   async impsave() {
     const b = $('[data-act=impsave]'), n = new Date(), at = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`, add = []; b.disabled = true; b.textContent = '담는 중입니다';
@@ -418,7 +433,7 @@ const A = {
   async install() { const p = window.__ins; if (!p) return installSheet(); window.__ins = null; p.prompt(); }
 };
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-act],[data-tool],[data-nav],[data-tab],[data-done],[data-task],[data-deltask],[data-phase],[data-seg],[data-fix],[data-news],[data-dong],[data-pd],[data-pl],[data-fs],[data-fr],[data-car]'); if (!b) return;
+  const b = e.target.closest('[data-act],[data-tool],[data-nav],[data-tab],[data-done],[data-task],[data-deltask],[data-phase],[data-seg],[data-newsg],[data-near],[data-fix],[data-news],[data-dong],[data-pd],[data-pl],[data-fs],[data-fr],[data-car]'); if (!b) return;
   const x = b.dataset, press = (sel) => $$(sel).forEach((q) => q.setAttribute('aria-pressed', q === b));
   if (x.act) return A[x.act]();
   if (x.tab) return tab(x.tab);
@@ -434,8 +449,10 @@ document.addEventListener('click', (e) => {
   if (x.deltask) { S.mine = S.mine.filter((t) => t.id !== x.deltask); delete S.done[x.deltask]; save(); sh.close(); render(true); return toast('할 일을 지웠습니다'); }
   if (x.phase) { phase = +x.phase; render(true); $('#view').scrollTop = 0; return; }
   if (x.seg) { seg = +x.seg; return render(); }
+  if (x.newsg) { newsG = +x.newsg; return render(); }
+  if (x.near) { nearG = +x.near; return render(); }
   if (x.fix) return fixForm(x.fix);
-  if (x.news) { const q = NEWS.find((n) => n.id === x.news); if (q) { S.read[q.id] = 1; save(); render(true); sheet(esc(q.title), newsBody(q)); } return; }
+  if (x.news) { const q = NEWS.find((n) => n.id === x.news); if (q) { S.read[q.id] = 1; save(); render(true); sheet(esc(q.title), `<p class="sub" style="margin-bottom:10px">${FROMT[q.from] || '앱 소식'}, ${kd(day(q.date))}</p>` + newsBody(q)); } return; }
   if (x.dong) { $('#mapinfo').innerHTML = mapInfo(x.dong); $$('.map .d').forEach((g) => g.style.opacity = g.dataset.dong === x.dong || S.home && g.dataset.dong === S.home.d ? 1 : .5); return; }
   if (x.pd) { P = { d: x.pd }; return drawPick(); }
   if (x.pl) { const w = D[P.d].w.find((q) => q.l === +x.pl); P.l = +x.pl; if (P.f && (P.f < w.lo || P.f > w.hi)) P.f = null; return drawPick(); }
