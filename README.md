@@ -6,10 +6,11 @@
 
 - 서버와 로그인이 없습니다. 고른 집과 기록은 쓰는 사람의 휴대폰에만 저장됩니다.
 - 글과 숫자를 고치려면 `data.js`만 고치면 됩니다.
-- 새로 올릴 때는 `sw.js` 맨 위의 `hoban2bl-12`과, `sw.js`·`index.html`의 `?v=12` 숫자를 함께 하나 올립니다.
+- 새로 올릴 때는 `sw.js` 맨 위의 `hoban2bl-13`과, `sw.js`·`index.html`의 `?v=13` 숫자를 함께 하나 올립니다.
 - 첫 화면 사진은 우리 단지 점등식 영상의 한 장면이고, 시설 그림은 AI(Gemini)로 그린 것이라 실제와 다릅니다.
 - 호반건설, 시행사, 관리사무소의 공식 앱이 아닙니다.
 - 공지사항은 `notice.json`에 적습니다. 올리면 앱을 새로 열 때 뜹니다.
 - 하자 PDF는 `pdfin.js`가 휴대폰 안에서만 읽습니다. PDF 읽기 도구는 Mozilla의 pdf.js(Apache 2.0, `assets/pdf/LICENSE`)입니다.
 - HOBAN SUMMIT 로고는 호반건설의 상표입니다.
-- 홈의 3D 단지는 `home3d.js`가 그립니다. 모양 자료는 `assets/scene.json`, 3D 도구는 three.js r128(MIT, `assets/three.min.js`)입니다.
+- 홈의 실사 단지는 `real3d.js`가 맡습니다. 미리 찍은 그림(`assets/real`, 동마다 두 방향, 낮과 밤)을 먼저 띄우고, 이어서 [3D 햇빛](https://github.com/cyk2bl/yonggok-210-3d)의 실사 화면을 같은 자리에서 이어받아 보여 줍니다. 카메라 자리는 `views.js`입니다. 배치도와 층수로 만든 그림이라 벽 색, 조경, 불 켜진 집은 실제와 다를 수 있습니다.
+- 주변 건물과 길: © OpenStreetMap contributors (ODbL)

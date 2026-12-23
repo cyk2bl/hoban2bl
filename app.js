@@ -67,12 +67,13 @@ function sky() {
   const alt = Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H)) / R, az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(lat) - Math.tan(dec) * Math.cos(lat)) / R + 180;
   let k = 0; while (k < SKY.length - 2 && alt > SKY[k + 1][0]) k++;
   const p = SKY[k], r = SKY[k + 1], t = Math.min(1, Math.max(0, (alt - p[0]) / (r[0] - p[0]))), v = p.map((x, m) => mix(x, r[m], t));
-  return { k: alt > 5 ? 'day' : alt > -3 ? 'dusk' : 'night', a: v[1], b: v[2], win: v[3], tree: v[4], sun: v[5], si: v[6], h1: v[7], h2: v[8], hi: v[9], alt, az, late: h < 5 };
+  return { k: alt > 5 ? 'day' : alt > -3 ? 'dusk' : 'night', a: v[1], b: v[2], win: v[3], tree: v[4], sun: v[5], si: v[6], h1: v[7], h2: v[8], hi: v[9], alt, az, tst: st * 60, late: h < 5 };
 }
 function paintSky() { // 홈을 켜 둔 채로도 1분마다 하늘을 바꾼다
   const hero = $('.hero'), c = sky(); if (cur !== 'home' || !me() || !hero || document.hidden) return;
-  hero.className = 'hero ' + c.k; hero.style.setProperty('--sky', c.a); $('meta[name=theme-color]').content = c.a; if (window.Home3D && Home3D.x) Home3D.x.mood(c);
+  hero.className = 'hero ' + c.k; hero.style.setProperty('--sky', c.a); $('meta[name=theme-color]').content = bar1(c); if (window.Real3D) Real3D.mood(c);
 }
+const bar1 = (c) => window.Real3D ? (c.alt < -1 ? '#141C29' : '#3E4D65') : c.a; // 휴대폰 맨 윗줄 색을 그림 위쪽과 맞춘다
 setInterval(paintSky, 60000); document.addEventListener('visibilitychange', paintSky);
 function facade(u) {
   const c = sky(), W = 390, H = 300, G = 276, dong = D[u.d];
@@ -193,7 +194,7 @@ ${!alone && !S.noins ? `<div class="ins"><button data-act="install"><b>앱으로
     return { body: `<div class="pad"><ul class="grp">${li('data-act="pick"', '우리 집', '', { v: `<em>${u ? `${u.d}동 ${u.ho}호` : '고르기'}</em>` })}${li(`data-act="big" role="switch" aria-checked="${!!S.big}"`, '글자 크게', '', { end: '<i class="sw"></i>' })}${alone ? '' : li('data-act="install"', '앱으로 설치하기', '홈 화면에 아이콘을 만듭니다')}${li('data-act="howto"', '설치하는 법', '안드로이드와 아이폰, 그림으로 봅니다')}${li('data-act="share"', '이웃에게 앱 알리기', '주소만 갑니다. 내 기록은 가지 않습니다')}</ul>
 ${grp('내 기록', li('data-act="backup"', '파일로 받기', '휴대폰을 바꾸기 전에 받아 두세요') + li('data-act="restore"', '파일 불러오기', '가족 휴대폰에서도 볼 수 있습니다') + li('data-act="wipe"', '<span class="red">모두 지우기</span>'))}<input type="file" id="rf" accept=".json,application/json" hidden><ul class="grp">${li('data-nav="news"', '공지사항')}${li('data-nav="about"', '앱 정보')}</ul>${note('기록은 이 휴대폰에만 저장됩니다.<br>만든 곳: 입주예정자 협의회')}</div>` };
   },
-  about() { return { body: `<div class="pad"><div class="card txt"><img src="assets/icon-192.png" alt="" width="72" height="72"><b>용곡호반 2블럭</b><p class="by">입주예정자 협의회에서 제작한 앱으로 우리 입주예정자를 위해 만든 앱이며, 호반건설의 공식 앱은 아닙니다.</p><p>일정과 시설은 바뀔 수 있으니 중요한 일은 공식 안내로 다시 확인하세요. 내용 확인일은 ${I.checked}입니다.</p><p>첫 화면 사진은 2026년 10월 31일 우리 단지 점등식 영상의 한 장면입니다. 시설 그림은 AI(Gemini)로 그려 실제와 다르고, 홈의 3D 단지는 동 배치와 층수를 맞춘 모형이라 벽 색과 나무는 실제와 다릅니다. 3D는 three.js로 그렸습니다.</p><p>이 앱은 스토어 앱이 아니라 인터넷 주소로 여는 웹앱입니다. 설치하면 홈 화면에 아이콘이 생기고 전체 화면으로 열립니다.</p><p>HOBAN SUMMIT 로고는 호반건설의 상표이며, 단지 이름을 알리려고 썼습니다.</p></div></div>` }; }
+  about() { return { body: `<div class="pad"><div class="card txt"><img src="assets/icon-192.png" alt="" width="72" height="72"><b>용곡호반 2블럭</b><p class="by">입주예정자 협의회에서 제작한 앱으로 우리 입주예정자를 위해 만든 앱이며, 호반건설의 공식 앱은 아닙니다.</p><p>일정과 시설은 바뀔 수 있으니 중요한 일은 공식 안내로 다시 확인하세요. 내용 확인일은 ${I.checked}입니다.</p><p>첫 화면 사진은 2026년 10월 31일 우리 단지 점등식 영상의 한 장면입니다. 시설 그림은 AI(Gemini)로 그려 실제와 다르고, 홈의 실사 단지는 공개된 배치도와 층수로 만든 3D 그림이라 벽 색, 조경, 불 켜진 집은 실제와 다를 수 있습니다. 3D는 three.js로 그렸고, 주변 건물과 길은 OpenStreetMap 자료(© OpenStreetMap contributors)를 썼습니다.</p><p>이 앱은 스토어 앱이 아니라 인터넷 주소로 여는 웹앱입니다. 설치하면 홈 화면에 아이콘이 생기고 전체 화면으로 열립니다.</p><p>HOBAN SUMMIT 로고는 호반건설의 상표이며, 단지 이름을 알리려고 썼습니다.</p></div></div>` }; }
 };
 
 /* ---------- 단지 지도 ---------- */
@@ -238,12 +239,12 @@ function render(keep) {
   document.documentElement.classList.toggle('big', !!S.big);
   if (!seen || cur === 'start') return welcome();
   const y = keep && $('#view') ? $('#view').scrollTop : 0, x = keep && $('#page .hs') ? $('#page .hs').scrollLeft : 0, v = V[cur]();
-  $('#page').innerHTML = `${v.bar || (SUB[cur] ? bar(SUB[cur][0], '', true) : '')}<div id="view" class="${v.cls || ''}">${v.body}</div>${v.fab || ''}`;
+  $('#pg').innerHTML = `${v.bar || (SUB[cur] ? bar(SUB[cur][0], '', true) : '')}<div id="view" class="${v.cls || ''}">${v.body}</div>${v.fab || ''}`;
   drawNav();
   document.title = cur === 'home' ? '용곡호반 2블럭' : `${SUB[cur] ? SUB[cur][0] : TAB.find((t) => t[0] === cur)[1]} - 용곡호반 2블럭`;
-  $('meta[name=theme-color]').content = cur === 'home' && me() ? sky().a : '#F3F2EF';
+  $('meta[name=theme-color]').content = cur === 'home' && me() ? bar1(sky()) : '#F3F2EF';
   $('#view').scrollTop = y;
-  if (cur === 'home' && me() && window.Home3D) Home3D.mount($('.fc.d3'), me(), sky());
+  if (window.Real3D) { if (cur === 'home' && me()) Real3D.mount(me(), sky()); else Real3D.hide(); }
   const hs = $('#page .hs'); if (hs) { hs.scrollLeft = x; const on = $('[aria-pressed=true]', hs); if (on && (on.offsetLeft < hs.scrollLeft || on.offsetLeft + on.offsetWidth > hs.scrollLeft + hs.clientWidth)) hs.scrollLeft = on.offsetLeft - 20; }
   $$('[data-ph]').forEach(async (im) => { const p = await phGet(im.dataset.ph).catch(() => null); if (p) im.src = p; else im.remove(); });
 }
@@ -273,8 +274,8 @@ addEventListener('popstate', (e) => {
 });
 function welcome() {
   document.title = '용곡호반 2블럭'; $('meta[name=theme-color]').content = '#10151D';
-  $('#nav').innerHTML = '';
-  $('#page').innerHTML = `<div class="welcome"><div class="top"><img src="assets/logo.webp" alt="HOBAN SUMMIT" width="520" height="208"><h1>천안 일봉공원 호반써밋<br>센트럴파크 2블럭</h1><a class="addr" href="https://map.kakao.com/link/search/${encodeURIComponent('천안시 동남구 용곡동 474-18')}" target="_blank" rel="noopener">${IC.pin}충남 천안시 동남구 용곡동 474-18 일원</a></div><div class="foot">${me() ? `<button class="btn" data-act="skip">${me().d}동 ${me().ho}호로 들어가기</button><button class="skip" data-act="pick">다른 집 고르기</button>` : '<button class="btn" data-act="pick">동·호수 고르기</button><button class="skip" data-act="skip">먼저 둘러보기</button>'}${!alone && !S.noins ? `<button class="skip put" data-act="install">홈 화면에 앱 아이콘 만들기</button><button class="skip" data-act="howto">그림으로 설치하는 법 보기</button>` : ''}<small>입주예정자 협의회에서 제작한 앱으로 우리 입주예정자를 위해 만든 앱이며, 호반건설의 공식 앱은 아닙니다.</small></div></div>`;
+  $('#nav').innerHTML = ''; if (window.Real3D) Real3D.hide();
+  $('#pg').innerHTML = `<div class="welcome"><div class="top"><img src="assets/logo.webp" alt="HOBAN SUMMIT" width="520" height="208"><h1>천안 일봉공원 호반써밋<br>센트럴파크 2블럭</h1><a class="addr" href="https://map.kakao.com/link/search/${encodeURIComponent('천안시 동남구 용곡동 474-18')}" target="_blank" rel="noopener">${IC.pin}충남 천안시 동남구 용곡동 474-18 일원</a></div><div class="foot">${me() ? `<button class="btn" data-act="skip">${me().d}동 ${me().ho}호로 들어가기</button><button class="skip" data-act="pick">다른 집 고르기</button>` : '<button class="btn" data-act="pick">동·호수 고르기</button><button class="skip" data-act="skip">먼저 둘러보기</button>'}${!alone && !S.noins ? `<button class="skip put" data-act="install">홈 화면에 앱 아이콘 만들기</button><button class="skip" data-act="howto">그림으로 설치하는 법 보기</button>` : ''}<small>입주예정자 협의회에서 제작한 앱으로 우리 입주예정자를 위해 만든 앱이며, 호반건설의 공식 앱은 아닙니다.</small></div></div>`;
 }
 
 /* ---------- 도구 열기 ---------- */
@@ -285,12 +286,14 @@ function openTool(id, room) {
   // 같은 주소(cyk2bl.github.io)에 있을 때만: 아직 고른 적 없는 도구에 우리 집 타입을 넣어 둔다
   if (u) try {
     if (id === 'planner') localStorage.setItem('hoban2bl-v2:last', u.t);
+    if (id === 'curtain') { const k = 'hoban2bl-curtain:3d2', o = JSON.parse(localStorage.getItem(k) || '{}'); if (!o.dong || !S.cd || S.cd === o.dong + '-' + o.line) { localStorage.setItem(k, JSON.stringify({ ...o, dong: u.d, line: u.l, floor: u.f })); S.cd = u.d + '-' + u.l; save(); } } // 3D 커튼의 햇빛도 우리 집 자리로
     if (id === 'finder') { const k = '2bl-defect-finder-v1', o = JSON.parse(localStorage.getItem(k) || '{}'); if (!o.dong || S.fd === o.dong + '-' + o.ho || Object.keys(o).every((q) => ['type', 'dong', 'ho'].includes(q))) { localStorage.setItem(k, JSON.stringify({ ...o, type: u.t, dong: u.d, ho: String(u.ho) })); S.fd = u.d + '-' + u.ho; save(); } }
   } catch { /* 저장이 막힌 브라우저 */ }
   if (!navigator.onLine) return toast('인터넷에 연결한 뒤 열어 주세요.');
+  if (window.Real3D) Real3D.drop();
   const b = $('#tool');
   b.innerHTML = `<header class="bar">${ib('closetool', 'back', '앱으로 돌아가기')}<h1>${t.n}</h1><a class="ib txt" href="${url}" target="_blank" rel="noopener">새 창</a></header><div class="load"><i></i>여는 중입니다</div><iframe src="${url}" title="${t.n}" allow="clipboard-write; web-share; camera; fullscreen; gyroscope; accelerometer"></iframe>`;
-  $('iframe', b).addEventListener('load', (e) => { if (window.dressTool) window.dressTool(id, e.target); const l = $('.load', b); if (l) l.remove(); });
+  $('iframe', b).addEventListener('load', (e) => { if (window.dressTool) window.dressTool(id, e.target, u); const l = $('.load', b); if (l) l.remove(); });
   b.hidden = false; history.pushState({ tool: 1, n: n0() + 1 }, '', location.href); $('button', b).focus({ preventScroll: true });
 }
 function closeTool() { const b = $('#tool'); if (b.hidden) return; b.hidden = true; b.innerHTML = ''; }
@@ -393,7 +396,7 @@ async function importPdf(file) {
   sheet('읽는 중입니다', '<p id="ptick" aria-live="polite">파일을 여는 중입니다</p><div class="pbar"><i></i></div><p class="sub">사진이 많은 파일은 조금 걸립니다. 이 창을 닫으면 멈춥니다.</p>');
   const go = () => IMP === run && sh.open;
   try {
-    const m = await import('./pdfin.js?v=12'), r = await m.readPdf(file, (n, all) => { if (go()) { $('#ptick').textContent = `${all}쪽 가운데 ${n}쪽을 읽고 있습니다`; $('.pbar i').style.width = n / all * 100 + '%'; } }, go);
+    const m = await import('./pdfin.js?v=13'), r = await m.readPdf(file, (n, all) => { if (go()) { $('#ptick').textContent = `${all}쪽 가운데 ${n}쪽을 읽고 있습니다`; $('.pbar i').style.width = n / all * 100 + '%'; } }, go);
     if (!r || !go()) return; if (!r.list.length) return importSheet('이 PDF에서는 하자 목록을 찾지 못했습니다. 아래에 글로 붙여 넣어 보세요.');
     reviewSheet(r.list, r.scan ? '글자를 읽을 수 없는 PDF라 쪽마다 사진으로 가져왔습니다. 담은 뒤 하나씩 눌러 내용을 적어 주세요.' : '');
   } catch (e) { if (go()) importSheet(e && e.name === 'PasswordException' ? '비밀번호가 걸린 PDF입니다. 비밀번호를 푼 파일로 다시 골라 주세요.' : '파일을 열지 못했습니다. PDF 파일이 맞는지 확인하세요.'); }
@@ -421,7 +424,7 @@ const A = {
   addfix: () => fixForm(null),
   closepop: () => pop.close(),
   importfix: () => importSheet(),
-  async readtxt() { const v = $('#ptxt').value.trim(); if (!v) { $('#ptxt').focus(); return toast('하자 내용을 붙여 넣어 주세요.'); } const l = (await import('./pdfin.js?v=12')).parseText(v); if (!l.length) return toast('하자 내용을 찾지 못했습니다.'); reviewSheet(l); },
+  async readtxt() { const v = $('#ptxt').value.trim(); if (!v) { $('#ptxt').focus(); return toast('하자 내용을 붙여 넣어 주세요.'); } const l = (await import('./pdfin.js?v=13')).parseText(v); if (!l.length) return toast('하자 내용을 찾지 못했습니다.'); reviewSheet(l); },
   impall() { const on = !IMP.list.some((q) => q.on); IMP.list.forEach((q) => { q.on = on; }); $$('[data-imp]').forEach((c) => { c.checked = on; }); impCount(); },
   async impsave() {
     const b = $('[data-act=impsave]'), n = new Date(), at = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`, add = []; b.disabled = true; b.textContent = '담는 중입니다';
