@@ -55,5 +55,7 @@ const S = {
   ]
 };
 const list = (k) => `<ol class="pic">${S[k]().map(([t, svg, more]) => `<li><p>${t}</p>${more ? `<small>${more}</small>` : ''}${svg}</li>`).join('')}</ol>`;
-window.Howto = (os) => `<div class="seg two" role="group" aria-label="휴대폰 종류"><button data-os="android" aria-pressed="${os === 'android'}">안드로이드</button><button data-os="iphone" aria-pressed="${os === 'iphone'}">아이폰</button></div>${os === 'iphone' ? list('iphone') : list('android') + '<h3>설치 창이 안 뜨면</h3>' + list('alt') + '<p class="sub">삼성 인터넷은 오른쪽 아래 줄 세 개를 누르고 "현재 페이지 추가", "홈 화면", "추가"를 차례로 누르세요. 이름은 버전마다 조금 다를 수 있습니다.</p>'}`;
+// 영상은 누를 때만 받는다. 길이는 설치안내영상/만들기.mjs 가 알려 준 초
+const vid = (os, sec) => `<button class="vd" data-video="${os}"><img src="assets/video/${os}.webp" alt="" width="72" height="128" loading="lazy"><span><b>영상으로 보기</b><small>${os === 'iphone' ? '아이폰' : '갤럭시'}, ${sec}초. 소리로도 알려 줍니다</small></span></button>`;
+window.Howto = (os) => `<div class="seg two" role="group" aria-label="휴대폰 종류"><button data-os="android" aria-pressed="${os === 'android'}">안드로이드</button><button data-os="iphone" aria-pressed="${os === 'iphone'}">아이폰</button></div>${os === 'iphone' ? vid('iphone', 53) + list('iphone') : vid('galaxy', 47) + list('android') + '<h3>설치 창이 안 뜨면</h3>' + list('alt') + '<p class="sub">삼성 인터넷은 오른쪽 아래 줄 세 개를 누르고 "현재 페이지 추가", "홈 화면", "추가"를 차례로 누르세요. 이름은 버전마다 조금 다를 수 있습니다.</p>'}`;
 })();
