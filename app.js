@@ -143,7 +143,7 @@ ${!alone && !S.noins ? `<div class="ins"><button data-act="install"><b>앱으로
     const bits = [...u.sun[2]].map((c) => parseInt(c, 16).toString(2).padStart(4, '0')).join('');
     const body = [() => `<button class="plan" data-act="zoom" aria-label="평면도 크게 보기"><img src="assets/plans/${u.t}.webp" alt="${u.t} 타입 평면도" width="850" height="620"></button>
 <div class="pad"><dl class="trio"><div><dt>전용</dt><dd>${a[0].toFixed(1)}㎡</dd></div><div><dt>공급</dt><dd>${(a[1] * .3025).toFixed(1)}평</dd></div><div><dt>계약</dt><dd>${a[2].toFixed(1)}㎡</dd></div></dl>
-<ul class="grp">${toolLi('closet')}${toolLi('planner')}</ul>${note('분양 때 그림이라 실제와 조금 다를 수 있고, 줄에 따라 좌우가 뒤집힌 집도 있습니다.')}</div>`,
+<ul class="grp">${toolLi('closet')}${toolLi('planner')}</ul>${note('분양 평면도를 보고 새로 그린 그림입니다. 숫자는 mm이고 실제와 조금 다를 수 있습니다. 줄에 따라 좌우가 뒤집힌 집도 있습니다.')}</div>`,
     () => `<div class="pad"><ul class="grp">${I.rooms[u.t].map((r) => li(`data-tool="curtain" data-room="${r}"`, r)).join('')}</ul>${note('방을 누르면 창 크기가 열립니다. 주문하기 전에 꼭 직접 재세요.')}</div>`,
     () => `<div class="pad"><div class="card"><p class="big1">${hm(u.sun[0])}</p><small>동짓날 거실에 해가 드는 시간</small><div class="sunbar" role="img" aria-label="햇빛 합계 ${hm(u.sun[0])}, 이어서 ${hm(u.sun[1])}">${[...bits].map((b) => `<i class="${b === '1' ? 'on' : ''}"></i>`).join('')}</div><div class="sunax"><span>오전 8:30</span><span>낮 12:30</span><span>오후 4:30</span></div><p class="kv"><span>가장 길게 이어서</span><b>${hm(u.sun[1])}</b></p></div>
 <ul class="grp">${toolLi('sun')}</ul>${note('1년 가운데 해가 가장 짧은 날의 예상값입니다. 동, 층, 주변 건물을 넣은 3D 모형으로 계산해 실제와 다를 수 있습니다.')}</div>`,
@@ -291,7 +291,7 @@ function openTool(id, room) {
   } catch { /* 저장이 막힌 브라우저 */ }
   if (!navigator.onLine) return toast('인터넷에 연결한 뒤 열어 주세요.');
   if (window.Real3D) Real3D.drop();
-  const b = $('#tool');
+  const b = $('#tool'); b.className = t.wide ? 'wide' : ''; // 넓은 화면(아이패드)에서는 화면을 다 쓴다
   b.innerHTML = `<header class="bar">${ib('closetool', 'back', '앱으로 돌아가기')}<h1>${t.n}</h1><a class="ib txt" href="${url}" target="_blank" rel="noopener">새 창</a></header><div class="load"><i></i>여는 중입니다</div><iframe src="${url}" title="${t.n}" allow="clipboard-write; web-share; camera; fullscreen; gyroscope; accelerometer"></iframe>`;
   $('iframe', b).addEventListener('load', (e) => { if (window.dressTool) window.dressTool(id, e.target, u); const l = $('.load', b); if (l) l.remove(); });
   b.hidden = false; history.pushState({ tool: 1, n: n0() + 1 }, '', location.href); $('button', b).focus({ preventScroll: true });
@@ -396,7 +396,7 @@ async function importPdf(file) {
   sheet('읽는 중입니다', '<p id="ptick" aria-live="polite">파일을 여는 중입니다</p><div class="pbar"><i></i></div><p class="sub">사진이 많은 파일은 조금 걸립니다. 이 창을 닫으면 멈춥니다.</p>');
   const go = () => IMP === run && sh.open;
   try {
-    const m = await import('./pdfin.js?v=14'), r = await m.readPdf(file, (n, all) => { if (go()) { $('#ptick').textContent = `${all}쪽 가운데 ${n}쪽을 읽고 있습니다`; $('.pbar i').style.width = n / all * 100 + '%'; } }, go);
+    const m = await import('./pdfin.js?v=15'), r = await m.readPdf(file, (n, all) => { if (go()) { $('#ptick').textContent = `${all}쪽 가운데 ${n}쪽을 읽고 있습니다`; $('.pbar i').style.width = n / all * 100 + '%'; } }, go);
     if (!r || !go()) return; if (!r.list.length) return importSheet('이 PDF에서는 하자 목록을 찾지 못했습니다. 아래에 글로 붙여 넣어 보세요.');
     reviewSheet(r.list, r.scan ? '글자를 읽을 수 없는 PDF라 쪽마다 사진으로 가져왔습니다. 담은 뒤 하나씩 눌러 내용을 적어 주세요.' : '');
   } catch (e) { if (go()) importSheet(e && e.name === 'PasswordException' ? '비밀번호가 걸린 PDF입니다. 비밀번호를 푼 파일로 다시 골라 주세요.' : '파일을 열지 못했습니다. PDF 파일이 맞는지 확인하세요.'); }
@@ -424,7 +424,7 @@ const A = {
   addfix: () => fixForm(null),
   closepop: () => pop.close(),
   importfix: () => importSheet(),
-  async readtxt() { const v = $('#ptxt').value.trim(); if (!v) { $('#ptxt').focus(); return toast('하자 내용을 붙여 넣어 주세요.'); } const l = (await import('./pdfin.js?v=14')).parseText(v); if (!l.length) return toast('하자 내용을 찾지 못했습니다.'); reviewSheet(l); },
+  async readtxt() { const v = $('#ptxt').value.trim(); if (!v) { $('#ptxt').focus(); return toast('하자 내용을 붙여 넣어 주세요.'); } const l = (await import('./pdfin.js?v=15')).parseText(v); if (!l.length) return toast('하자 내용을 찾지 못했습니다.'); reviewSheet(l); },
   impall() { const on = !IMP.list.some((q) => q.on); IMP.list.forEach((q) => { q.on = on; }); $$('[data-imp]').forEach((c) => { c.checked = on; }); impCount(); },
   async impsave() {
     const b = $('[data-act=impsave]'), n = new Date(), at = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`, add = []; b.disabled = true; b.textContent = '담는 중입니다';

@@ -1,6 +1,6 @@
 /* 인터넷이 되면 늘 새것을, 안 되면 저장해 둔 것을 보여 준다. */
-const C = 'hoban2bl-14';
-const CORE = ['./', 'index.html', 'app.css?v=14', 'app.js?v=14', 'dress.js?v=14', 'views.js?v=14', 'real3d.js?v=14', 'howto.js?v=14', 'data.js?v=14', 'units.js?v=14', 'manifest.webmanifest', 'notice.json', 'assets/welcome.webp', 'assets/logo.webp', 'assets/icon-192.png'];
+const C = 'hoban2bl-15';
+const CORE = ['./', 'index.html', 'app.css?v=15', 'app.js?v=15', 'dress.js?v=15', 'views.js?v=15', 'real3d.js?v=15', 'howto.js?v=15', 'data.js?v=15', 'units.js?v=15', 'manifest.webmanifest', 'notice.json', 'assets/welcome.webp', 'assets/logo.webp', 'assets/icon-192.png'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(C).then((c) => c.addAll(CORE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith('hoban2bl-') && x !== C).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {

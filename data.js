@@ -22,9 +22,9 @@ window.INFO = {
   crown: ['201', '202', '205', '207', '208', '210', '212', '214'],
 
   tools: {
-    curtain: { s: '커튼 치수', n: '커튼·창문 치수', d: '창 크기와 필요한 원단 길이', path: 'hoban2bl-curtain/', home: 1 },
-    closet: { s: '붙박이장', n: '붙박이장 놓아 보기', d: '안방·드레스룸 벽에 장 맞춰 보기', path: 'hoban2bl-closet/', home: 1 },
-    planner: { s: '가구 배치', n: '가구 배치', d: '평면도 위에 침대·소파 놓기', path: 'hoban2bl-planner/', home: 1 },
+    curtain: { s: '커튼·창문', n: '커튼·창문', d: '창 크기를 보고 커튼을 3D로 달아 보기', path: 'hoban2bl-curtain/', home: 1 },
+    closet: { s: '붙박이·침실', n: '붙박이장·침실', d: '방마다 장·침대·가구를 크기대로 놓기', path: 'hoban2bl-closet/', home: 1 },
+    planner: { s: '가구 배치', n: '가구 배치', d: '집 전체에 가구·가전·조명 놓아 보기', path: 'hoban2bl-planner/', home: 1, wide: 1 },
     haja: { s: '하자 판독', n: '하자일까? 사진 판독', d: '사진으로 하자인지 물어보기', path: 'hoban2bl-haja/', home: 1 },
     loan: { s: '대출 계산', n: '잔금·대출 계산', d: '남은 돈과 대출 한도 가늠하기', path: 'hoban-loan-mobile/', home: 1 },
     sun: { s: '3D 햇빛', n: '3D로 보는 햇빛', d: '달마다, 시간마다 드는 해', path: 'yonggok-210-3d/', home: 1 },
