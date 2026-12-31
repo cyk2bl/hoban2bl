@@ -6,7 +6,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const KEY = 'hoban2bl-home:v1';
 
 /* ---------- 기록 (이 휴대폰에만) ---------- */
-const S = Object.assign({ home: null, done: {}, hide: {}, read: {}, mine: [], fix: [], memo: '', noins: false, move: '', pay: '', big: false }, (() => {
+const S = Object.assign({ home: null, done: {}, hide: {}, read: {}, mine: [], fix: [], memo: '', noins: false, move: '', pay: '', big: false, tax: {} }, (() => {
   try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
 })());
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch { toast('저장하지 못했습니다. 휴대폰 저장 공간을 확인하세요.'); return false; } };
@@ -45,11 +45,31 @@ const IC = {
   finder: ic('<path d="M5 3.500h9l5 5V20.500H5zM14 3.500v5h5M8.500 13l1.500 1.500 3-3M8.500 17.500h7"/>'),
   first: ic('<path d="M5 5v14M20 12H9M13.500 7.500L9 12l4.500 4.500"/>'), bell: ic('<path d="M4 10v4h3l8 4.500v-13L7 10zM18.500 9.500a3.500 3.500 0 010 5"/>'), file: ic('<path d="M5 3.500h9l5 5V20.500H5zM14 3.500v5h5M12 11.500v5.500M9.500 14.500L12 17l2.500-2.500"/>'),
   back: ic('<path d="M15 5l-7 7 7 7"/>'), plus: ic('<path d="M12 5v14M5 12h14"/>'), swap: ic('<path d="M4 9h15l-4-4M20 15H5l4 4"/>'),
+  fair: ic('<path d="M4 10h16v10.500H4zM3 6.500h18V10H3zM12 6.500v14M12 6.500C9 6.500 7.300 5.400 7.300 4.200c0-1.900 3.200-2 4.700 2.300 1.500-4.300 4.700-4.200 4.700-2.300 0 1.200-1.700 2.300-4.700 2.300z"/>'),
   gear: ic('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
   share: ic('<path d="M12 15V4M8 7.500L12 4l4 3.500M6 11H4.500v9.500h15V11H18"/>'), cam: ic('<path d="M3 7.500h4L8.500 5h7L17 7.500h4V19H3z"/><circle cx="12" cy="13" r="3.500"/>'),
   gym: ic('<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/>'), car: ic('<path d="M4 16v-4l2-5h12l2 5v4zM4 12h16M7 16v2.500M17 16v2.500"/>'), pin: ic('<path d="M12 21c4-5 6-8 6-11a6 6 0 00-12 0c0 3 2 6 6 11z"/><circle cx="12" cy="10" r="2"/>'),
   tel: ic('<path d="M6 3.500h3.500l1.500 4.500-2 1.500a12 12 0 005.500 5.500l1.500-2 4.500 1.500V18a2.500 2.500 0 01-2.500 2.500C10.500 20 4 13.500 3.500 6A2.500 2.500 0 016 3.500z"/>'),
   sun: ic('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600L7 7M17 17l1.400 1.400M5.600 18.400L7 17M17 7l1.400-1.400"/>')
+};
+
+/* ---------- 홈 메뉴 그림: 회색 선 + 불이 켜진 듯한 주황 한 곳 ---------- */
+const mi = (p) => `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${p}</svg>`, LIT = 'class="lt" stroke="none"';
+const MI = {
+  joint: mi(`<path ${LIT} d="M12.900 3h2.200v9.900H25v2.200h-9.900V25h-2.200v-9.900H3v-2.200h9.900z"/><path d="M4 4h6.500v6.500H4zM17.500 4H24v6.500h-6.500zM4 17.500h6.500V24H4zM17.500 17.500H24V24h-6.500z"/>`),
+  clean: mi(`<path ${LIT} d="M11.300 11l7 6.200c-.6 3-1.800 5.500-3.800 7.300H4c3.200-3 5.700-7.500 7.300-13.500z"/><path d="M23.500 4l-7.700 8.600M10.500 10.300l8.600 7.600M21.500 21v3M20 22.500h3"/><path class="wh" d="M9 24l2.300-3.500M13 24l1.700-3"/>`),
+  door: mi(`<rect ${LIT} x="16.300" y="7" width="5" height="14"/><path d="M5 24.500V3.500h18v21M3 24.500h22M14.500 3.500v21M11.700 12.500v4"/>`),
+  truck: mi(`<path ${LIT} d="M3 6.500h13.500v12H3z"/><path d="M5.200 19.500H3v-13h13.500v13h-6.300M16.500 10.500H21l4 4.500v4.500h-2.300"/><circle cx="7.700" cy="20" r="2.500"/><circle cx="20.200" cy="20" r="2.500"/><path d="M12 19.500h5.700"/>`),
+  tax: mi(`<path d="M19 11.200V4H5v19.500l2.350-1.700 2.300 1.700 2.350-1.700 1.800 1.300M8.500 8.500h7M8.500 12.500h4.500"/><circle ${LIT} cx="19" cy="18.500" r="6"/><path class="wh" d="M15.900 16.500l1.300 4.200L19 17l1.800 3.700 1.300-4.200M15.700 18.400h6.600"/>`),
+  loan: mi(`<rect x="6" y="3.500" width="16" height="21" rx="2.200"/><path d="M9.500 7.500h9v3.500h-9zM10 15.200h.01M14 15.200h.01M10 20h.01M14 20h.01" /><rect ${LIT} x="16.400" y="13.600" width="3.300" height="8" rx="1.200"/>`),
+  rate: mi(`<path d="M4 24h20M5 9.500h3.600V24M5 24V9.500M11.700 13.500h3.600V24M11.700 24V13.500"/><rect ${LIT} x="18.200" y="17" width="4.600" height="7" rx=".8"/><path d="M17.300 10.800L23 4.200"/><circle cx="17.700" cy="5" r="1.500"/><circle cx="22.600" cy="10" r="1.500"/>`),
+  price: mi(`<path ${LIT} d="M7 12.200L14 6.300l7 5.900V23H7z"/><path d="M3.500 13L14 4l10.500 9"/><path class="wh" d="M10 14.200l1.700 5.300L14 14.800l2.300 4.700 1.700-5.300M9.700 16.600h8.600"/>`),
+  near: mi(`<path d="M12.800 6.700L10 5.500 4 8v15.500L10 21l8 2.500 6-2.500v-3.500M10 5.500V21M18 23.500V20"/><path ${LIT} d="M19 17.500c-3.800-4-5.400-6.300-5.400-8.800a5.400 5.400 0 0110.800 0c0 2.500-1.600 4.800-5.400 8.800z"/><circle cx="19" cy="8.700" r="1.900" fill="#fff" stroke="none"/>`),
+  sun: mi(`<circle ${LIT} cx="20.500" cy="7.500" r="3.600"/><path d="M20.500 1.800v.7M26.200 7.500h-.7M24.500 3.500l-.5.500M24.500 11.500l-.5-.5" class="or"/><path d="M4 13.500L10.500 10l6.500 3.500v9L10.500 26 4 22.500zM4 13.500l6.500 3.500 6.500-3.500M10.500 17v9"/>`),
+  curtain: mi(`<rect ${LIT} x="9.500" y="7.500" width="9" height="12.500"/><path d="M3 4.500h22M5 4.500V24h4.500c2-5.500 2.600-12 1.800-19.500M23 4.500V24h-4.500c-2-5.500-2.600-12-1.800-19.500"/>`),
+  closet: mi(`<path ${LIT} d="M14 4h9v18h-9z"/><path d="M5 4h18v18H5zM14 4v18M7.500 22v2.500M20.500 22v2.500M11.500 11.500v3.500"/><path class="wh" d="M16.500 11.500v3.500"/>`),
+  planner: mi(`<path ${LIT} d="M8 12.500h12V16H8z"/><path d="M7 9V7a2.500 2.500 0 012.500-2.500h9A2.500 2.500 0 0121 7v2M8 12.500h12v-1.200a2.200 2.200 0 014.400 0V17H3.600v-5.700a2.200 2.200 0 014.400 0zM3.500 21h21v4h-21zM8 21v1.700M12 21v1.700M16 21v1.700M20 21v1.700"/>`),
+  haja: mi(`<path d="M3.500 8.500h5L10.500 5.500h7l2 3h5V23h-21z"/><circle ${LIT} cx="14" cy="15.500" r="5"/><path class="wh" d="M14.800 11.800l-2 3.400 2.800 1.100-1.700 3"/>`)
 };
 
 /* ---------- 우리 동 그림: 실제 층수와 호 순서대로 ---------- */
@@ -124,7 +144,8 @@ const dueOf = (t) => { if (!t.due || !S[t.due[0]]) return null; const d = plus(S
 const taskLi = (t) => { const on = !!S.done[t.id], due = !on && dueOf(t); return `<li class="task ${on ? 'done' : ''}"><button class="win" data-done="${t.id}" role="checkbox" aria-checked="${on}" aria-label="${esc(t.t)} 마침"><i></i></button><button class="row" data-task="${t.id}"><span><b>${esc(t.t)}</b>${due ? `<small class="due">${due}</small>` : ''}</span><i class="chev"></i></button></li>`; };
 const FX = ['접수함', '보수 중', '확인할 차례', '다시 요청', '확인 끝'];
 const alone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-let carH = 190, seg = 0, phase = -1, nearG = 0, newsG = 0;
+const fairN = () => I.fair.g.reduce((n, g) => n + g.l.length, 0); let fairTo = ''; // 입주박람회 업체 수, 홈에서 누른 칸
+let carH = 190, seg = 0, phase = -1, nearG = -1, newsG = 0;
 const needHome = (t) => ({ bar: bar(t), body: `<div class="blank">${IC.my}<b>우리 집을 먼저 골라 주세요</b><p>평면도와 창 크기, 햇빛이 우리 집에 맞게 나옵니다.</p><button class="btn" data-act="pick">동·호수 고르기</button></div>` });
 
 /* ---------- 화면 ---------- */
@@ -135,8 +156,9 @@ const V = {
     return { body: `<section class="hero ${u ? sky().k : 'none'}"${u ? ` style="--sky:${sky().a}"` : ''}><div class="hbar"><button class="who" data-act="pick">${u ? `<b>${u.d}동 ${u.ho}호</b><small>${u.t} 타입, ${u.o}향</small>` : '<b>우리 집 고르기</b><small>동과 호수를 정해 주세요</small>'}</button><button class="dday" data-nav="plan">${dday}</button><button class="ib" data-nav="settings" aria-label="설정">${IC.gear}</button></div>
 ${u ? `<button class="fc d3" data-nav="my" aria-label="우리 집 보기">${facade(u)}</button>` : '<button class="fc pic" data-act="pick" aria-label="동·호수 고르기"></button>'}</section>
 ${!alone && !S.noins ? `<div class="ins"><button data-act="install"><b>앱으로 설치하기</b><small>홈 화면에 아이콘을 만듭니다. 스토어는 쓰지 않습니다</small></button><button class="x" data-act="noins">닫기</button></div>` : ''}
-<div class="pad">${NEWS.length ? `<ul class="grp"><li><button class="row" data-nav="news"><i class="ri">${IC.bell}</i><span><b class="one">${esc(NEWS[0].title)}</b></span>${NEWS.some((q) => !S.read[q.id]) ? '<i class="new">새 글</i>' : ''}<i class="chev"></i></button></li></ul>` : ''}<div class="apps">${I.menu.map((id) => `<button data-${I.tools[id] ? 'tool' : 'nav'}="${id}"><i>${IC[id]}</i>${I.tools[id] ? I.tools[id].s : SUB[id][0]}</button>`).join('')}</div>
-<ul class="grp">${next ? taskLi(next) : li('data-nav="todo"', '할 일을 모두 마쳤습니다')}${li('data-nav="fix"', '하자 장부', '', { i: 'fix', v: `<em>${!S.fix.length ? '첫 하자 적기' : open ? `${open}건 남음` : '모두 확인'}</em>` })}</ul></div>` };
+<div class="pad">${NEWS.length ? `<ul class="grp"><li><button class="row" data-nav="news"><i class="ri">${IC.bell}</i><span><b class="one">${esc(NEWS[0].title)}</b></span>${NEWS.some((q) => !S.read[q.id]) ? '<i class="new">새 글</i>' : ''}<i class="chev"></i></button></li></ul>` : ''}<div class="apps">${I.menu.map((id) => `<button data-${I.tools[id] ? 'tool' : 'nav'}="${id}"><i>${MI[id]}${I.fresh.includes(id) && !S.read['m-' + id] ? '<u aria-label="새 메뉴"></u>' : ''}</i><span>${(I.tools[id] ? I.tools[id].s : SUB[id][0]).replace('·', '·<wbr>')}</span></button>`).join('')}</div>
+<section class="fair"><button class="row" data-nav="fair"><span><b>입주박람회</b></span>${fairN() ? '' : '<em>업체 준비 중</em>'}<i class="chev"></i></button><div class="apps four">${I.fair.g.map((g) => `<button data-nav="fair" data-to="${g.k}"><i>${MI[g.k]}</i><span>${g.n.replace('·', '·<wbr>')}</span></button>`).join('')}</div></section>
+<ul class="grp">${next ? taskLi(next) : li('data-nav="todo"', '할 일을 모두 마쳤습니다')}${li('data-nav="fix"', '하자 장부', '', { i: 'fix', v: `<em>${!S.fix.length ? '첫 하자 적기' : open ? `${open}건 남음` : '모두 확인'}</em>` })}${li('data-nav="complex"', '우리 단지', '', { i: 'complex', v: '<em>지도, 시설</em>' })}</ul></div>` };
   },
   my() {
     const u = me(); if (!u) return needHome('우리 집');
@@ -162,8 +184,13 @@ ${!alone && !S.noins ? `<div class="ins"><button data-act="install"><b>앱으로
       body: `<div class="pad fabpad">${S.fix.length ? `<ul class="grp">${S.fix.map((f) => `<li><button class="fx" data-fix="${f.id}">${f.p ? `<img data-ph="${f.id}" alt="">` : `<i class="ph0">${IC.cam}</i>`}<span><b>${esc(f.t)}</b><small>${esc(f.r)}, ${kd(day(f.at))}</small></span><em class="tag s${f.s}">${FX[f.s]}</em></button></li>`).join('')}</ul>` : `<div class="blank sm">${IC.fix}<b>아직 적은 하자가 없습니다</b><p>채들 앱에 접수한 하자를 사진과 함께 옮겨 적고, 고쳐졌는지 확인하세요.</p></div>`}
 <ul class="grp">${li('data-act="importfix"', 'PDF에서 목록 불러오기', '사전점검 보고서나 전에 받은 하자 파일', { i: 'file' })}${toolLi('haja')}${toolLi('finder')}${li('data-nav="warranty"', '고쳐 달라고 할 수 있는 기간', '2년, 3년, 5년, 10년과 법 근거', { i: 'ready' })}</ul>${note('하자 접수는 채들 앱에서 해야 합니다. 여기는 내가 확인하려고 적는 곳입니다.')}</div>` };
   },
+  fair() {
+    const F = I.fair;
+    return { bar: bar('입주혜택'), body: `<div class="pad">${F.info ? `<div class="card"><p>${F.info}</p></div>` : ''}${fairN() ? '' : `<div class="blank sm">${IC.fair}<b>입주박람회 업체를 준비하고 있습니다</b><p>날짜와 업체가 정해지면 여기에 올립니다.</p></div>`}
+${F.g.map((g) => `<section class="fg" id="f-${g.k}"><div class="row"><i class="mi">${MI[g.k]}</i><span><b>${g.n}</b><small>${g.d}</small></span>${g.l.length ? '' : '<em>준비 중</em>'}</div>${g.l.length ? `<ul>${g.l.map(([n, d, tel, url]) => `<li class="pl"><${url ? `a href="${esc(url)}" target="_blank" rel="noopener"` : 'div'} class="row"><span><b>${esc(n)}</b><small>${esc(d)}</small>${tel ? `<small class="num">${esc(tel)}</small>` : ''}</span></${url ? 'a' : 'div'}>${tel ? `<a class="telb" href="tel:${esc(tel)}" aria-label="${esc(n)}에 전화 걸기">${IC.tel}</a>` : ''}</li>`).join('')}</ul>` : ''}</section>`).join('')}</div>` };
+  },
   complex() {
-    return { bar: bar('우리 단지', '<span class="bs">15개 동, 1,284세대</span>'), cls: 'cx', body: `${siteMap()}<div class="cxp"><div class="mapinfo" id="mapinfo" aria-live="polite">${mapInfo(S.home ? S.home.d : null)}</div><div class="quick">${[['fac', 'gym', '시설'], ['park', 'car', '주차 높이'], ['near', 'pin', '가까운 곳'], ['call', 'tel', '전화']].map(([r, i, n]) => `<button data-nav="${r}"><i>${IC[i]}</i>${n}</button>`).join('')}</div></div>` };
+    return { bar: bar('우리 단지', '<span class="bs">15개 동, 1,284세대</span>', true), cls: 'cx', body: `${siteMap()}<div class="cxp"><div class="mapinfo" id="mapinfo" aria-live="polite">${mapInfo(S.home ? S.home.d : null)}</div><div class="quick">${[['fac', 'gym', '시설'], ['park', 'car', '주차 높이'], ['near', 'pin', '통학·인프라'], ['call', 'tel', '전화']].map(([r, i, n]) => `<button data-nav="${r}"><i>${IC[i]}</i>${n}</button>`).join('')}</div></div>` };
   },
   plan() {
     const now = today(), cur = I.steps.findIndex((s) => now <= day(s.end));
@@ -173,7 +200,7 @@ ${!alone && !S.noins ? `<div class="ins"><button data-act="install"><b>앱으로
   },
   news() {
     const l = NEWS.filter((q) => !newsG || q.from === FROM[newsG]);
-    return { bar: bar('공지사항') + `<div class="seg three" role="tablist">${['모두', '입예협 소식', '입대위 소식'].map((s, i) => `<button role="tab" data-newsg="${i}" aria-selected="${i === newsG}">${s}</button>`).join('')}</div>`,
+    return { bar: bar('공지사항', '', true) + `<div class="seg three" role="tablist">${['모두', '입예협 소식', '입대위 소식'].map((s, i) => `<button role="tab" data-newsg="${i}" aria-selected="${i === newsG}">${s}</button>`).join('')}</div>`,
       body: `<div class="pad">${l.length ? `<ul class="grp">${l.map((q) => li(`data-news="${esc(q.id)}"`, esc(q.title), `${FROMT[q.from] || '앱 소식'}, ${kd(day(q.date))}`, S.read[q.id] ? {} : { v: '<i class="new">새 글</i>' })).join('')}</ul>` : `<div class="blank sm">${IC.bell}${newsG === 2 ? '<b>아직 입대위 소식이 없습니다</b><p>입주자대표회의는 입주가 시작된 뒤에 꾸려집니다. 꾸려지면 여기에서 알려 드립니다.</p>' : `<b>아직 ${newsG ? '입예협 ' : ''}소식이 없습니다</b><p>새 소식이 올라오면 앱을 열 때 먼저 띄워 드립니다.</p>`}</div>`}${note('입예협은 입주예정자협의회, 입대위는 입주자대표회의입니다.')}</div>` };
   },
   warranty() {
@@ -185,16 +212,28 @@ ${!alone && !S.noins ? `<div class="ins"><button data-act="install"><b>앱으로
   fac() { return { body: `<div class="pad"><div class="fac">${I.facilities.map((f) => `<div><img src="assets/fac/${f.img}.webp" alt="" width="418" height="370"><b>${f.n}</b><small>${f.d}</small></div>`).join('')}</div>${note(`그림은 AI로 그려 실제와 다릅니다. 204동과 212동 쪽에 있고, 여는 시간과 이용료는 입주 뒤 정해집니다. 그 밖에 ${I.others}이 있습니다.`)}</div>` }; },
   park() { return { body: `<div class="pad"><div class="card"><label class="carl" for="carh">내 차 높이</label><div class="stepr"><button data-car="-5" aria-label="5센티 낮게">−</button><span><input type="number" id="carh" inputmode="numeric" min="100" max="450" value="${carH}">cm</span><button data-car="5" aria-label="5센티 높게">+</button></div></div><div class="grp park" id="parkout">${parkOut()}</div>${note('2022년 입주자모집공고에 적힌 높이입니다. 배관 때문에 더 낮은 곳이 있을 수 있으니 현장 표지를 확인하세요. 루프박스와 짐 높이도 더하세요.')}</div>` }; },
   near() {
-    const g = I.places[nearG], km = (m) => m < 1000 ? m + 'm' : (m / 1000).toFixed(1) + 'km';
-    return { bar: bar('가까운 곳', '', true) + `<div class="seg five" role="tablist">${I.places.map((p, i) => `<button role="tab" data-near="${i}" aria-selected="${i === nearG}">${p.g}</button>`).join('')}</div>`,
+    const km = (m) => m < 1000 ? m + 'm' : (m / 1000).toFixed(1) + 'km', G = I.places, find = (n) => { for (const g of G) for (const q of g.s) for (const p of q.l) if (p[0] === n) return p; };
+    const head = bar('통학·인프라', '', true) + `<div class="seg six" role="tablist">${['한눈에', ...G.map((p) => p.g)].map((n, i) => `<button role="tab" data-near="${i - 1}" aria-selected="${i - 1 === nearG}">${n}</button>`).join('')}</div>`;
+    if (nearG < 0) {
+      const el = find('천안신용초등학교'), mid = find('천안용곡중학교'), hi = find('천안쌍용고등학교');
+      const sc = (k, p, t) => `<li><button class="row" data-near="0"><em class="lv">${k}</em><span><b>${p[0].replace('천안', '')}</b><small>${t}</small></span><span class="walk"><b>도보 ${p[4]}분</b><small>${km(p[3])}</small></span></button></li>`;
+      const far = [['마트', '천안농협 로컬푸드 용곡점', 4], ['약국', '세종약국', 3], ['큰 병원', '천안충무병원', 2], ['소아과', '연세하임소아청소년과', 2], ['경찰', '일봉지구대', 1], ['주민센터', '신방동 행정복지센터', 1], ['도서관', '청수도서관', 1]].map(([k, n, g]) => [k, find(n), g]).filter((q) => q[1]), top = Math.max(...far.map((q) => q[1][4]));
+      return { bar: head, body: `<div class="pad"><h2 class="gh">통학</h2><ul class="grp">${sc('초', el, '우리 단지 통학구역')}${sc('중', mid, '가장 가까운 중학교. 천안 2학군 서남부구역에서 배정')}${sc('고', hi, '가장 가까운 일반고')}</ul>
+<h2 class="gh">걸어서 몇 분</h2><div class="grp bars">${far.map(([k, p, g]) => `<button data-near="${g}"><span>${k}</span><i style="--w:${(p[4] / top * 100).toFixed(1)}%"></i><b>${p[4]}분</b><small>${p[0].replace(/^천안(?=충무|농협)/, '')}</small></button>`).join('')}</div>
+<h2 class="gh">역과 터미널</h2><ul class="grp">${I.travel.map(([n, d, id, by, t]) => `<li><a class="row" href="https://place.map.kakao.com/${id}" target="_blank" rel="noopener"><span><b>${n}</b><small>${d}</small></span><span class="walk"><b>${t}분</b><small>${by}</small></span><i class="chev"></i></a></li>`).join('')}</ul>
+${note(`${G[0].note}<br>시간은 카카오맵으로 우리 단지에서 잰 것이고, 동과 버스 시간에 따라 다릅니다. 역과 터미널은 2026년 12월 31일에 확인했습니다.`)}</div>` };
+    }
+    const g = G[nearG];
+    return { bar: head,
       body: `<div class="pad"><p class="tip">이름을 누르면 주소가 복사됩니다.</p>${g.s.map((s) => grp(s.h, s.l.map(([n, d, id, m, t, tel, addr]) => `<li class="pl"><button class="row" data-copy="${addr}" aria-label="${n} 주소 복사, ${addr}"><span><b>${n}</b><small>${d}</small>${tel ? `<small class="num">${tel}</small>` : ""}</span></button><a class="walk" href="https://place.map.kakao.com/${id}" target="_blank" rel="noopener" aria-label="${n} 지도 보기, 걸어서 ${t}분"><b>도보 ${t}분</b><small>${km(m)}</small><u>지도</u></a>${tel ? `<a class="telb" href="tel:${tel}" aria-label="${n}에 전화 걸기">${IC.tel}</a>` : '<i class="telb"></i>'}</li>`).join(''))).join('')}${note(`${g.note}<br>걸어서 4km 안에 있는 곳을 골랐습니다. 시간과 거리는 카카오맵 걷는 길 기준(${I.checked})이고, 동에 따라 조금 다릅니다. 전화번호는 카카오맵에 등록된 대표번호이고, 등록이 없는 곳은 비워 두었습니다. 지도를 누르면 카카오맵이, 전화기를 누르면 전화가 열립니다.`)}</div>` };
   },
+  tax() { return Tax.view(me(), S, { bar, li, la, grp, note, toolLi, kd, day, plus, checked: '2026년 12월 31일' }); },
   price() { Price.load().then((q) => { if (q && cur === 'price') render(true); }); return Price.view(me(), { bar, la, grp, note }); },
   call() { return { body: `<div class="pad">${grp('전화 걸기', I.calls.map(([n, t, d]) => la(`tel:${t}`, `${n} ${t}`, d)).join(''))}${grp('누리집', I.links.map(([n, h]) => la(h, n)).join(''))}</div>` }; },
   settings() {
     const u = me();
     return { body: `<div class="pad"><ul class="grp">${li('data-act="pick"', '우리 집', '', { v: `<em>${u ? `${u.d}동 ${u.ho}호` : '고르기'}</em>` })}${li(`data-act="big" role="switch" aria-checked="${!!S.big}"`, '글자 크게', '', { end: '<i class="sw"></i>' })}${alone ? '' : li('data-act="install"', '앱으로 설치하기', '홈 화면에 아이콘을 만듭니다')}${li('data-act="howto"', '설치하는 법', '안드로이드와 아이폰, 그림으로 봅니다')}${li('data-act="share"', '이웃에게 앱 알리기', '주소만 갑니다. 내 기록은 가지 않습니다')}</ul>
-${grp('내 기록', li('data-act="backup"', '파일로 받기', '휴대폰을 바꾸기 전에 받아 두세요') + li('data-act="restore"', '파일 불러오기', '가족 휴대폰에서도 볼 수 있습니다') + li('data-act="wipe"', '<span class="red">모두 지우기</span>'))}<input type="file" id="rf" accept=".json,application/json" hidden><ul class="grp">${li('data-nav="news"', '공지사항')}${li('data-nav="about"', '앱 정보')}</ul>${note('기록은 이 휴대폰에만 저장됩니다.<br>만든 곳: 입주예정자 협의회')}</div>` };
+${grp('내 기록', li('data-act="backup"', '파일로 받기', '휴대폰을 바꾸기 전에 받아 두세요') + li('data-act="restore"', '파일 불러오기', '가족 휴대폰에서도 볼 수 있습니다') + li('data-act="wipe"', '<span class="red">모두 지우기</span>'))}<input type="file" id="rf" accept=".json,application/json" hidden><ul class="grp">${li('data-nav="start"', '첫 화면 보기')}${li('data-nav="news"', '공지사항')}${li('data-nav="about"', '앱 정보')}</ul>${note('기록은 이 휴대폰에만 저장됩니다.<br>만든 곳: 입주예정자 협의회')}</div>` };
   },
   about() { return { body: `<div class="pad"><div class="card txt"><img src="assets/icon-192.png" alt="" width="72" height="72"><b>용곡호반 2블럭</b><p class="by">입주예정자 협의회에서 제작한 앱으로 우리 입주예정자를 위해 만든 앱이며, 호반건설의 공식 앱은 아닙니다.</p><p>일정과 시설은 바뀔 수 있으니 중요한 일은 공식 안내로 다시 확인하세요. 내용 확인일은 ${I.checked}입니다.</p><p>첫 화면 사진은 2026년 10월 31일 우리 단지 점등식 영상의 한 장면입니다. 시설 그림은 AI(Gemini)로 그려 실제와 다르고, 홈의 실사 단지는 공개된 배치도와 층수로 만든 3D 그림이라 벽 색, 조경, 불 켜진 집은 실제와 다를 수 있습니다. 3D는 three.js로 그렸고, 주변 건물과 길은 OpenStreetMap 자료(© OpenStreetMap contributors)를 썼습니다.</p><p>이 앱은 스토어 앱이 아니라 인터넷 주소로 여는 웹앱입니다. 설치하면 홈 화면에 아이콘이 생기고 전체 화면으로 열립니다.</p><p>HOBAN SUMMIT 로고는 호반건설의 상표이며, 단지 이름을 알리려고 썼습니다.</p></div></div>` }; }
 };
@@ -227,9 +266,9 @@ function parkOut() {
 }
 
 /* ---------- 이동: 위 막대와 아래 메뉴는 그대로, 가운데만 넘어간다 ---------- */
-const TAB = [['start', '처음으로'], ['news', '공지사항'], ['home', '홈'], ['my', '우리 집'], ['todo', '할 일'], ['fix', '하자'], ['complex', '단지']];
-const TICON = { todo: 'ready', start: 'first', news: 'bell' };
-const SUB = { price: ['실거래가', 'home'], plan: ['일정', 'home'], settings: ['설정', 'home'], about: ['앱 정보', 'settings'], warranty: ['고쳐 달라고 할 수 있는 기간', 'fix'], fac: ['함께 쓰는 시설', 'complex'], park: ['주차 높이', 'complex'], near: ['가까운 곳', 'complex'], call: ['전화와 누리집', 'complex'] };
+const TAB = [['home', '홈'], ['my', '우리 집'], ['todo', '할 일'], ['fix', '하자'], ['fair', '입주혜택']];
+const TICON = { todo: 'ready' };
+const SUB = { news: ['공지사항', 'home'], complex: ['우리 단지', 'home'], price: ['실거래가', 'home'], plan: ['일정', 'home'], settings: ['설정', 'home'], about: ['앱 정보', 'settings'], warranty: ['고쳐 달라고 할 수 있는 기간', 'fix'], fac: ['함께 쓰는 시설', 'complex'], park: ['주차 높이', 'complex'], near: ['통학·인프라', 'home'], tax: ['취득세·세금', 'home'], call: ['전화와 누리집', 'complex'] };
 const tabOf = (r) => { while (SUB[r]) r = SUB[r][1]; return r; };
 const route = () => { const h = location.hash.slice(1), r = h === 'ready' ? 'todo' : h; return V[r] || r === 'start' ? r : 'home'; };
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -245,12 +284,12 @@ function render(keep) {
   drawNav();
   document.title = cur === 'home' ? '용곡호반 2블럭' : `${SUB[cur] ? SUB[cur][0] : TAB.find((t) => t[0] === cur)[1]} - 용곡호반 2블럭`;
   $('meta[name=theme-color]').content = cur === 'home' && me() ? bar1(sky()) : '#F3F2EF';
-  $('#view').scrollTop = y;
+  $('#view').scrollTop = y; if (fairTo && cur === 'fair') { const f = $('#f-' + fairTo); if (f && fairN()) $('#view').scrollTop = f.offsetTop - 12; } fairTo = '';
   if (window.Real3D) { if (cur === 'home' && me()) Real3D.mount(me(), sky()); else Real3D.hide(); }
   const hs = $('#page .hs'); if (hs) { hs.scrollLeft = x; const on = $('[aria-pressed=true]', hs); if (on && (on.offsetLeft < hs.scrollLeft || on.offsetLeft + on.offsetWidth > hs.scrollLeft + hs.clientWidth)) hs.scrollLeft = on.offsetLeft - 20; }
   $$('[data-ph]').forEach(async (im) => { const p = await phGet(im.dataset.ph).catch(() => null); if (p) im.src = p; else im.remove(); });
 }
-function drawNav() { const fresh = NEWS.some((q) => !S.read[q.id]); $('#nav').innerHTML = TAB.map(([k, n]) => `<button data-tab="${k}" ${k === tabOf(cur) ? 'aria-current="page"' : ''}>${IC[TICON[k] || k]}${n}${k === 'news' && fresh ? '<i class="dotn" aria-label="새 글"></i>' : ''}</button>`).join(''); }
+function drawNav() { const fresh = NEWS.some((q) => !S.read[q.id]); $('#nav').innerHTML = TAB.map(([k, n]) => `<button data-tab="${k}" ${k === tabOf(cur) ? 'aria-current="page"' : ''}>${IC[TICON[k] || k]}${n}${k === 'home' && fresh ? '<i class="dotn" aria-label="새 공지"></i>' : ''}</button>`).join(''); }
 function show(r, dir) {
   if ($('#view')) kept[cur] = $('#view').scrollTop;
   cur = r;
@@ -261,7 +300,7 @@ function show(r, dir) {
   go(); const p = $('#page'); p.classList.remove('in'); void p.offsetWidth; p.classList.add('in');
 }
 const n0 = () => (history.state && history.state.n) || 0;
-function nav(r) { if (r === cur) return; if (!SUB[r]) return tab(r); history.pushState({ n: n0() + 1 }, '', '#' + r); show(r, 'push'); }
+function nav(r) { if (r === cur) return; if (I.fresh.includes(r) && !S.read['m-' + r]) { S.read['m-' + r] = 1; save(); } if (!SUB[r]) return tab(r); history.pushState({ n: n0() + 1 }, '', '#' + r); show(r, 'push'); }
 function tab(r) {
   if (r === cur) { $('#view').scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if (cur === 'home' || r === 'start') history.pushState({ n: n0() + 1 }, '', '#' + r); else history.replaceState({ n: n0() }, '', '#' + r);
@@ -330,7 +369,7 @@ function taskSheet(id) {
   const t = allTasks().find((x) => x.id === id); if (!t) return;
   const on = !!S.done[id], due = dueOf(t);
   sheet(esc(t.t), `<p>${t.d ? esc(t.d) : `${I.phases[t.w]} 할 일로 적어 두었습니다.`}</p>${due ? `<p class="due" style="margin-top:8px">${due}</p>` : ''}
-<div class="btns col">${t.tool ? `<button class="btn line" data-tool="${t.tool}">${I.tools[t.tool].n} 열기</button>` : ''}${t.go ? `<button class="btn line" data-nav="${t.go}">${{ fix: '하자 장부 열기', park: '주차 높이 보기' }[t.go]}</button>` : ''}${t.due && !due ? '<button class="btn line" data-nav="plan">날짜 넣기</button>' : ''}<button class="btn" data-done="${id}">${on ? '다시 할 일로 돌리기' : '마쳤습니다'}</button>${id.startsWith('m') ? `<button class="btn warn" data-deltask="${id}">지우기</button>` : ''}</div>`);
+<div class="btns col">${t.tool ? `<button class="btn line" data-tool="${t.tool}">${I.tools[t.tool].n} 열기</button>` : ''}${t.go ? `<button class="btn line" data-nav="${t.go}">${{ fix: '하자 장부 열기', park: '주차 높이 보기', tax: '얼마인지 보기' }[t.go]}</button>` : ''}${t.due && !due ? '<button class="btn line" data-nav="plan">날짜 넣기</button>' : ''}<button class="btn" data-done="${id}">${on ? '다시 할 일로 돌리기' : '마쳤습니다'}</button>${id.startsWith('m') ? `<button class="btn warn" data-deltask="${id}">지우기</button>` : ''}</div>`);
 }
 let FXD = null;
 async function fixForm(id) {
@@ -398,7 +437,7 @@ async function importPdf(file) {
   sheet('읽는 중입니다', '<p id="ptick" aria-live="polite">파일을 여는 중입니다</p><div class="pbar"><i></i></div><p class="sub">사진이 많은 파일은 조금 걸립니다. 이 창을 닫으면 멈춥니다.</p>');
   const go = () => IMP === run && sh.open;
   try {
-    const m = await import('./pdfin.js?v=16'), r = await m.readPdf(file, (n, all) => { if (go()) { $('#ptick').textContent = `${all}쪽 가운데 ${n}쪽을 읽고 있습니다`; $('.pbar i').style.width = n / all * 100 + '%'; } }, go);
+    const m = await import('./pdfin.js?v=17'), r = await m.readPdf(file, (n, all) => { if (go()) { $('#ptick').textContent = `${all}쪽 가운데 ${n}쪽을 읽고 있습니다`; $('.pbar i').style.width = n / all * 100 + '%'; } }, go);
     if (!r || !go()) return; if (!r.list.length) return importSheet('이 PDF에서는 하자 목록을 찾지 못했습니다. 아래에 글로 붙여 넣어 보세요.');
     reviewSheet(r.list, r.scan ? '글자를 읽을 수 없는 PDF라 쪽마다 사진으로 가져왔습니다. 담은 뒤 하나씩 눌러 내용을 적어 주세요.' : '');
   } catch (e) { if (go()) importSheet(e && e.name === 'PasswordException' ? '비밀번호가 걸린 PDF입니다. 비밀번호를 푼 파일로 다시 골라 주세요.' : '파일을 열지 못했습니다. PDF 파일이 맞는지 확인하세요.'); }
@@ -432,7 +471,7 @@ const A = {
   },
   pmore() { Price.S.n += 12; render(true); },
   importfix: () => importSheet(),
-  async readtxt() { const v = $('#ptxt').value.trim(); if (!v) { $('#ptxt').focus(); return toast('하자 내용을 붙여 넣어 주세요.'); } const l = (await import('./pdfin.js?v=16')).parseText(v); if (!l.length) return toast('하자 내용을 찾지 못했습니다.'); reviewSheet(l); },
+  async readtxt() { const v = $('#ptxt').value.trim(); if (!v) { $('#ptxt').focus(); return toast('하자 내용을 붙여 넣어 주세요.'); } const l = (await import('./pdfin.js?v=17')).parseText(v); if (!l.length) return toast('하자 내용을 찾지 못했습니다.'); reviewSheet(l); },
   impall() { const on = !IMP.list.some((q) => q.on); IMP.list.forEach((q) => { q.on = on; }); $$('[data-imp]').forEach((c) => { c.checked = on; }); impCount(); },
   async impsave() {
     const b = $('[data-act=impsave]'), n = new Date(), at = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`, add = []; b.disabled = true; b.textContent = '담는 중입니다';
@@ -460,6 +499,7 @@ const A = {
     a.download = `용곡호반2블럭_기록_${n.getMonth() + 1}월${n.getDate()}일.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('기록 파일을 받았습니다');
   },
   restore: () => $('#rf').click(),
+  taxreset() { S.tax = { n: S.tax.n, c: S.tax.c }; save(); render(true); toast('공고에 적힌 금액으로 돌렸습니다'); },
   wipe() { ask('기록을 모두 지울까요?', '되돌릴 수 없습니다. 필요하면 먼저 설정에서 파일로 받아 두세요.', 'wipe2', '모두 지우기'); },
   async wipe2() { localStorage.removeItem(KEY); await ph('readwrite', (s) => s.clear()).catch(() => {}); location.hash = ''; location.reload(); },
   async install() { // 한 번 눌러 바로 설치 창. 안 되는 브라우저만 방법을 보여 준다
@@ -468,14 +508,14 @@ const A = {
   }, howto() { installSheet(); }, insgo() { sh.close(); A.install(); }
 };
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-copy],[data-os],[data-video],[data-act],[data-tool],[data-nav],[data-tab],[data-done],[data-task],[data-deltask],[data-phase],[data-seg],[data-newsg],[data-near],[data-pb],[data-psize],[data-fix],[data-news],[data-dong],[data-pd],[data-pl],[data-fs],[data-fr],[data-car]'); if (!b) return;
+  const b = e.target.closest('[data-copy],[data-os],[data-video],[data-act],[data-tool],[data-nav],[data-tab],[data-done],[data-task],[data-deltask],[data-phase],[data-seg],[data-newsg],[data-near],[data-pb],[data-psize],[data-tt],[data-tn],[data-tc],[data-fix],[data-news],[data-dong],[data-pd],[data-pl],[data-fs],[data-fr],[data-car]'); if (!b) return;
   if (b.dataset.copy) return copyAddr(b.dataset.copy);
   if (b.dataset.video) { const v = document.createElement('video'); Object.assign(v, { controls: true, playsInline: true, src: `assets/video/${b.dataset.video}.mp4`, poster: `assets/video/${b.dataset.video}.webp`, className: 'vv' }); v.onerror = () => toast('영상을 열지 못했습니다. 인터넷 연결을 확인하세요.'); b.replaceWith(v); v.focus({ preventScroll: true }); v.scrollIntoView({ block: 'end' }); return v.play().catch(() => {}); }
   if (b.dataset.os) { hos = b.dataset.os; $('#hw').innerHTML = Howto(hos); return $(`#hw [data-os=${hos}]`).focus({ preventScroll: true }); }
   const x = b.dataset, press = (sel) => $$(sel).forEach((q) => q.setAttribute('aria-pressed', q === b));
   if (x.act) return A[x.act]();
   if (x.tab) return tab(x.tab);
-  if (x.nav) { if (sh.open) sh.close(); return nav(x.nav); }
+  if (x.nav) { if (sh.open) sh.close(); fairTo = x.to || ''; return nav(x.nav); }
   if (x.tool) { if (sh.open) sh.close(); return openTool(x.tool, x.room); }
   if (x.task) return taskSheet(x.task);
   if (x.done) {
@@ -491,6 +531,8 @@ document.addEventListener('click', (e) => {
   if (x.near) { nearG = +x.near; return render(); }
   if (x.pb) { Object.assign(Price.S, { b: +x.pb, size: 0, n: 12 }); render(); return $(`[data-pb="${x.pb}"]`).focus({ preventScroll: true }); }
   if (x.psize) { Object.assign(Price.S, { size: +x.psize, n: 12 }); render(true); return $(`[data-psize="${x.psize}"]`).focus({ preventScroll: true }); }
+  if (x.tt) { Tax.T.tab = +x.tt; render(); return $(`[data-tt="${x.tt}"]`).focus({ preventScroll: true }); }
+  if (x.tn || x.tc) { S.tax = { ...S.tax, ...(x.tn ? { n: +x.tn } : { c: x.tc }) }; save(); render(true); return $(x.tn ? `[data-tn="${x.tn}"]` : `[data-tc="${x.tc}"]`).focus({ preventScroll: true }); }
   if (x.fix) return fixForm(x.fix);
   if (x.news) { const q = NEWS.find((n) => n.id === x.news); if (q) { S.read[q.id] = 1; save(); render(true); sheet(esc(q.title), `<p class="sub" style="margin-bottom:10px">${FROMT[q.from] || '앱 소식'}, ${kd(day(q.date))}</p>` + newsBody(q)); } return; }
   if (x.dong) { $('#mapinfo').innerHTML = mapInfo(x.dong); $$('.map .d').forEach((g) => g.style.opacity = g.dataset.dong === x.dong || S.home && g.dataset.dong === S.home.d ? 1 : .5); return; }
@@ -503,9 +545,11 @@ document.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.map .d')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
 document.addEventListener('input', (e) => {
   if (e.target.matches('[data-memo]')) { S.memo = e.target.value; clearTimeout(save.t); save.t = setTimeout(() => { save.t = 0; save(); }, 300); }
+  if (e.target.dataset.tx) { Tax.type(e.target, me(), S); clearTimeout(save.t); save.t = setTimeout(() => { save.t = 0; save(); }, 300); }
   if (e.target.id === 'carh') { carH = +e.target.value; $('#parkout').innerHTML = parkOut(); }
 });
 document.addEventListener('change', async (e) => {
+  if (e.target.dataset.tx) return render(true); // 다 넣으면 빈칸은 0으로, 나머지 글도 새 값으로
   if (e.target.id === 'pdff' && e.target.files[0]) return importPdf(e.target.files[0]);
   if (e.target.dataset.imp) { IMP.list[+e.target.dataset.imp].on = e.target.checked; return impCount(); }
   if (e.target.dataset.hide) { // 누르면 바로 닫힌다. 하루는 오늘 밤 12시까지
@@ -516,7 +560,7 @@ document.addEventListener('change', async (e) => {
   if (e.target.id === 'rf' && e.target.files[0]) try {
     const o = JSON.parse(await e.target.files[0].text()); if (o.app !== 'hoban2bl' || !o.state) throw 0;
     const s = o.state, arr = (v) => Array.isArray(v) ? v : [], str = (v) => typeof v === 'string' ? v : '', dt = (v) => /^\d{4}-\d\d-\d\d$/.test(v) ? v : '', idOk = (v) => /^[fm]\d+$/.test(v);
-    Object.assign(S, { hide: S.hide, home: unitOf(s.home) ? { d: s.home.d, l: s.home.l, f: s.home.f } : null, done: s.done && typeof s.done === 'object' ? s.done : {}, memo: str(s.memo), move: dt(s.move), pay: dt(s.pay), big: !!s.big, seen: true,
+    Object.assign(S, { hide: S.hide, home: unitOf(s.home) ? { d: s.home.d, l: s.home.l, f: s.home.f } : null, done: s.done && typeof s.done === 'object' ? s.done : {}, memo: str(s.memo), move: dt(s.move), pay: dt(s.pay), big: !!s.big, tax: Tax.clean(s.tax), seen: true,
       mine: arr(s.mine).filter((t) => idOk(t.id) && I.phases[t.w]).map((t) => ({ id: t.id, w: t.w, t: str(t.t), d: '' })),
       fix: arr(s.fix).filter((f) => idOk(f.id) && FX[f.s] && dt(f.at)).map((f) => ({ id: f.id, r: str(f.r), t: str(f.t), s: f.s, no: str(f.no), p: !!f.p, p2: !!f.p2, at: f.at, log: arr(f.log).filter((l) => Array.isArray(l) && dt(l[0]) && FX[l[1]]) })) });
     for (const k in o.photos || {}) if (/^f\d+b?$/.test(k) && /^data:image\/jpeg;base64,[\w+/=]+$/.test(o.photos[k] || '')) await phPut(k, o.photos[k]);
