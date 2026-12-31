@@ -437,7 +437,7 @@ async function importPdf(file) {
   sheet('읽는 중입니다', '<p id="ptick" aria-live="polite">파일을 여는 중입니다</p><div class="pbar"><i></i></div><p class="sub">사진이 많은 파일은 조금 걸립니다. 이 창을 닫으면 멈춥니다.</p>');
   const go = () => IMP === run && sh.open;
   try {
-    const m = await import('./pdfin.js?v=17'), r = await m.readPdf(file, (n, all) => { if (go()) { $('#ptick').textContent = `${all}쪽 가운데 ${n}쪽을 읽고 있습니다`; $('.pbar i').style.width = n / all * 100 + '%'; } }, go);
+    const m = await import('./pdfin.js?v=18'), r = await m.readPdf(file, (n, all) => { if (go()) { $('#ptick').textContent = `${all}쪽 가운데 ${n}쪽을 읽고 있습니다`; $('.pbar i').style.width = n / all * 100 + '%'; } }, go);
     if (!r || !go()) return; if (!r.list.length) return importSheet('이 PDF에서는 하자 목록을 찾지 못했습니다. 아래에 글로 붙여 넣어 보세요.');
     reviewSheet(r.list, r.scan ? '글자를 읽을 수 없는 PDF라 쪽마다 사진으로 가져왔습니다. 담은 뒤 하나씩 눌러 내용을 적어 주세요.' : '');
   } catch (e) { if (go()) importSheet(e && e.name === 'PasswordException' ? '비밀번호가 걸린 PDF입니다. 비밀번호를 푼 파일로 다시 골라 주세요.' : '파일을 열지 못했습니다. PDF 파일이 맞는지 확인하세요.'); }
@@ -471,7 +471,7 @@ const A = {
   },
   pmore() { Price.S.n += 12; render(true); },
   importfix: () => importSheet(),
-  async readtxt() { const v = $('#ptxt').value.trim(); if (!v) { $('#ptxt').focus(); return toast('하자 내용을 붙여 넣어 주세요.'); } const l = (await import('./pdfin.js?v=17')).parseText(v); if (!l.length) return toast('하자 내용을 찾지 못했습니다.'); reviewSheet(l); },
+  async readtxt() { const v = $('#ptxt').value.trim(); if (!v) { $('#ptxt').focus(); return toast('하자 내용을 붙여 넣어 주세요.'); } const l = (await import('./pdfin.js?v=18')).parseText(v); if (!l.length) return toast('하자 내용을 찾지 못했습니다.'); reviewSheet(l); },
   impall() { const on = !IMP.list.some((q) => q.on); IMP.list.forEach((q) => { q.on = on; }); $$('[data-imp]').forEach((c) => { c.checked = on; }); impCount(); },
   async impsave() {
     const b = $('[data-act=impsave]'), n = new Date(), at = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`, add = []; b.disabled = true; b.textContent = '담는 중입니다';
@@ -499,7 +499,7 @@ const A = {
     a.download = `용곡호반2블럭_기록_${n.getMonth() + 1}월${n.getDate()}일.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('기록 파일을 받았습니다');
   },
   restore: () => $('#rf').click(),
-  taxreset() { S.tax = { n: S.tax.n, c: S.tax.c }; save(); render(true); toast('공고에 적힌 금액으로 돌렸습니다'); },
+  taxreset() { S.tax = Tax.reset(S); save(); render(true); toast('처음 값으로 돌렸습니다'); },
   wipe() { ask('기록을 모두 지울까요?', '되돌릴 수 없습니다. 필요하면 먼저 설정에서 파일로 받아 두세요.', 'wipe2', '모두 지우기'); },
   async wipe2() { localStorage.removeItem(KEY); await ph('readwrite', (s) => s.clear()).catch(() => {}); location.hash = ''; location.reload(); },
   async install() { // 한 번 눌러 바로 설치 창. 안 되는 브라우저만 방법을 보여 준다
@@ -508,7 +508,7 @@ const A = {
   }, howto() { installSheet(); }, insgo() { sh.close(); A.install(); }
 };
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-copy],[data-os],[data-video],[data-act],[data-tool],[data-nav],[data-tab],[data-done],[data-task],[data-deltask],[data-phase],[data-seg],[data-newsg],[data-near],[data-pb],[data-psize],[data-tt],[data-tn],[data-tc],[data-fix],[data-news],[data-dong],[data-pd],[data-pl],[data-fs],[data-fr],[data-car]'); if (!b) return;
+  const b = e.target.closest('[data-copy],[data-os],[data-video],[data-act],[data-tool],[data-nav],[data-tab],[data-done],[data-task],[data-deltask],[data-phase],[data-seg],[data-newsg],[data-near],[data-pb],[data-psize],[data-tt],[data-tn],[data-tc],[data-tw],[data-fix],[data-news],[data-dong],[data-pd],[data-pl],[data-fs],[data-fr],[data-car]'); if (!b) return;
   if (b.dataset.copy) return copyAddr(b.dataset.copy);
   if (b.dataset.video) { const v = document.createElement('video'); Object.assign(v, { controls: true, playsInline: true, src: `assets/video/${b.dataset.video}.mp4`, poster: `assets/video/${b.dataset.video}.webp`, className: 'vv' }); v.onerror = () => toast('영상을 열지 못했습니다. 인터넷 연결을 확인하세요.'); b.replaceWith(v); v.focus({ preventScroll: true }); v.scrollIntoView({ block: 'end' }); return v.play().catch(() => {}); }
   if (b.dataset.os) { hos = b.dataset.os; $('#hw').innerHTML = Howto(hos); return $(`#hw [data-os=${hos}]`).focus({ preventScroll: true }); }
@@ -532,7 +532,7 @@ document.addEventListener('click', (e) => {
   if (x.pb) { Object.assign(Price.S, { b: +x.pb, size: 0, n: 12 }); render(); return $(`[data-pb="${x.pb}"]`).focus({ preventScroll: true }); }
   if (x.psize) { Object.assign(Price.S, { size: +x.psize, n: 12 }); render(true); return $(`[data-psize="${x.psize}"]`).focus({ preventScroll: true }); }
   if (x.tt) { Tax.T.tab = +x.tt; render(); return $(`[data-tt="${x.tt}"]`).focus({ preventScroll: true }); }
-  if (x.tn || x.tc) { S.tax = { ...S.tax, ...(x.tn ? { n: +x.tn } : { c: x.tc }) }; save(); render(true); return $(x.tn ? `[data-tn="${x.tn}"]` : `[data-tc="${x.tc}"]`).focus({ preventScroll: true }); }
+  if (x.tn || x.tc || x.tw) { S.tax = { ...S.tax, ...(x.tn ? { n: +x.tn } : x.tc ? { c: x.tc } : { w: x.tw }) }; save(); render(true); return $(x.tn ? `[data-tn="${x.tn}"]` : x.tc ? `[data-tc="${x.tc}"]` : `[data-tw="${x.tw}"]`).focus({ preventScroll: true }); }
   if (x.fix) return fixForm(x.fix);
   if (x.news) { const q = NEWS.find((n) => n.id === x.news); if (q) { S.read[q.id] = 1; save(); render(true); sheet(esc(q.title), `<p class="sub" style="margin-bottom:10px">${FROMT[q.from] || '앱 소식'}, ${kd(day(q.date))}</p>` + newsBody(q)); } return; }
   if (x.dong) { $('#mapinfo').innerHTML = mapInfo(x.dong); $$('.map .d').forEach((g) => g.style.opacity = g.dataset.dong === x.dong || S.home && g.dataset.dong === S.home.d ? 1 : .5); return; }
@@ -549,7 +549,7 @@ document.addEventListener('input', (e) => {
   if (e.target.id === 'carh') { carH = +e.target.value; $('#parkout').innerHTML = parkOut(); }
 });
 document.addEventListener('change', async (e) => {
-  if (e.target.dataset.tx) return render(true); // 다 넣으면 빈칸은 0으로, 나머지 글도 새 값으로
+  if (e.target.dataset.tx) return Tax.done(e.target, me(), S); // 빈칸은 0으로
   if (e.target.id === 'pdff' && e.target.files[0]) return importPdf(e.target.files[0]);
   if (e.target.dataset.imp) { IMP.list[+e.target.dataset.imp].on = e.target.checked; return impCount(); }
   if (e.target.dataset.hide) { // 누르면 바로 닫힌다. 하루는 오늘 밤 12시까지
