@@ -6,7 +6,7 @@
 
 - 서버와 로그인이 없습니다. 고른 집과 기록은 쓰는 사람의 휴대폰에만 저장됩니다.
 - 글과 숫자를 고치려면 `data.js`만 고치면 됩니다.
-- 새로 올릴 때는 `sw.js` 맨 위의 `hoban2bl-15`과, `sw.js`·`index.html`의 `?v=15` 숫자를 함께 하나 올립니다.
+- 새로 올릴 때는 `sw.js` 맨 위의 `hoban2bl-16`과, `sw.js`·`index.html`의 `?v=16` 숫자를 함께 하나 올립니다.
 - 첫 화면 사진은 우리 단지 점등식 영상의 한 장면이고, 시설 그림은 AI(Gemini)로 그린 것이라 실제와 다릅니다.
 - 호반건설, 시행사, 관리사무소의 공식 앱이 아닙니다.
 - 공지사항은 `notice.json`에 적습니다. 올리면 앱을 새로 열 때 뜹니다.
@@ -14,3 +14,10 @@
 - HOBAN SUMMIT 로고는 호반건설의 상표입니다.
 - 홈의 실사 단지는 `real3d.js`가 맡습니다. 미리 찍은 그림(`assets/real`, 동마다 두 방향, 낮과 밤)을 먼저 띄우고, 이어서 [3D 햇빛](https://github.com/cyk2bl/yonggok-210-3d)의 실사 화면을 같은 자리에서 이어받아 보여 줍니다. 카메라 자리는 `views.js`입니다. 배치도와 층수로 만든 그림이라 벽 색, 조경, 불 켜진 집은 실제와 다를 수 있습니다.
 - 주변 건물과 길: © OpenStreetMap contributors (ODbL)
+
+## 실거래가
+
+- `price.json`은 국토교통부 실거래가(분양권전매, 아파트 매매)에서 호반써밋 센트럴파크 1블럭과 2블럭만 골라 둔 자료입니다. 층까지만 공개되는 자료라 동·호수와 이름은 없습니다.
+- 깃허브가 날마다 아침에 `fetch/price.mjs`를 돌려 새 거래와 해제된 거래를 반영합니다(`.github/workflows/price.yml`). 바로 확인하려면 Actions 탭의 "실거래가 자동 확인"에서 Run workflow를 누릅니다.
+- 공공데이터포털 인증키가 있어야 합니다. 저장소 Settings > Secrets and variables > Actions에 `DATA_GO_KR_KEY`라는 이름으로 넣습니다. 인증키를 파일에 적지 마세요. 활용 신청은 [분양권전매](https://www.data.go.kr/data/15126471/openapi.do)와 [매매 상세](https://www.data.go.kr/data/15126468/openapi.do) 두 가지가 필요합니다.
+- 자료를 받지 못하면 전에 받은 거래를 그대로 두고, 앱에는 마지막으로 확인한 날이 나옵니다.

@@ -21,6 +21,9 @@ window.INFO = {
   /* 옥상 조명이 달리는 동(경관조명 승인본) */
   crown: ['201', '202', '205', '207', '208', '210', '212', '214'],
 
+  /* 홈 메뉴 순서. 앞의 넷이 윗줄, 뒤의 넷이 아랫줄 */
+  menu: ['sun', 'curtain', 'closet', 'planner', 'price', 'loan', 'rate', 'haja'],
+
   tools: {
     curtain: { s: '커튼·창문', n: '커튼·창문', d: '창 크기를 보고 커튼을 3D로 달아 보기', path: 'hoban2bl-curtain/', home: 1 },
     closet: { s: '붙박이·침실', n: '붙박이장·침실', d: '방마다 장·침대·가구를 크기대로 놓기', path: 'hoban2bl-closet/', home: 1 },

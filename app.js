@@ -41,6 +41,7 @@ const IC = {
   loan: ic('<path d="M5 3h14v18H5zM8 6.500h8v3H8zM8.500 13h.01M12 13h.01M15.500 13h.01M8.500 17h.01M12 17h.01M15.500 17h.01"/>'),
   fix: ic('<path d="M14.500 5.500a4 4 0 00-5 5L4 16l4 4 5.500-5.500a4 4 0 005-5L16 12l-3-1-1-3z"/>'),
   rate: ic('<path d="M4 20V4M4 20h16M8 16l4-5 3 2.500L20 7"/>'),
+  price: ic('<path d="M3.500 11.500L12 4l8.500 7.500M5.500 10v10.500h13V10M8.500 12.500l1.700 5 1.800-4 1.800 4 1.700-5"/>'),
   finder: ic('<path d="M5 3.500h9l5 5V20.500H5zM14 3.500v5h5M8.500 13l1.500 1.500 3-3M8.500 17.500h7"/>'),
   first: ic('<path d="M5 5v14M20 12H9M13.500 7.500L9 12l4.500 4.500"/>'), bell: ic('<path d="M4 10v4h3l8 4.500v-13L7 10zM18.500 9.500a3.500 3.500 0 010 5"/>'), file: ic('<path d="M5 3.500h9l5 5V20.500H5zM14 3.500v5h5M12 11.500v5.500M9.500 14.500L12 17l2.500-2.500"/>'),
   back: ic('<path d="M15 5l-7 7 7 7"/>'), plus: ic('<path d="M12 5v14M5 12h14"/>'), swap: ic('<path d="M4 9h15l-4-4M20 15H5l4 4"/>'),
@@ -134,7 +135,7 @@ const V = {
     return { body: `<section class="hero ${u ? sky().k : 'none'}"${u ? ` style="--sky:${sky().a}"` : ''}><div class="hbar"><button class="who" data-act="pick">${u ? `<b>${u.d}동 ${u.ho}호</b><small>${u.t} 타입, ${u.o}향</small>` : '<b>우리 집 고르기</b><small>동과 호수를 정해 주세요</small>'}</button><button class="dday" data-nav="plan">${dday}</button><button class="ib" data-nav="settings" aria-label="설정">${IC.gear}</button></div>
 ${u ? `<button class="fc d3" data-nav="my" aria-label="우리 집 보기">${facade(u)}</button>` : '<button class="fc pic" data-act="pick" aria-label="동·호수 고르기"></button>'}</section>
 ${!alone && !S.noins ? `<div class="ins"><button data-act="install"><b>앱으로 설치하기</b><small>홈 화면에 아이콘을 만듭니다. 스토어는 쓰지 않습니다</small></button><button class="x" data-act="noins">닫기</button></div>` : ''}
-<div class="pad">${NEWS.length ? `<ul class="grp"><li><button class="row" data-nav="news"><i class="ri">${IC.bell}</i><span><b class="one">${esc(NEWS[0].title)}</b></span>${NEWS.some((q) => !S.read[q.id]) ? '<i class="new">새 글</i>' : ''}<i class="chev"></i></button></li></ul>` : ''}<div class="apps">${['curtain', 'closet', 'planner', 'sun', 'haja', 'finder', 'loan', 'rate'].map((id) => `<button data-tool="${id}"><i>${IC[id]}</i>${I.tools[id].s}</button>`).join('')}</div>
+<div class="pad">${NEWS.length ? `<ul class="grp"><li><button class="row" data-nav="news"><i class="ri">${IC.bell}</i><span><b class="one">${esc(NEWS[0].title)}</b></span>${NEWS.some((q) => !S.read[q.id]) ? '<i class="new">새 글</i>' : ''}<i class="chev"></i></button></li></ul>` : ''}<div class="apps">${I.menu.map((id) => `<button data-${I.tools[id] ? 'tool' : 'nav'}="${id}"><i>${IC[id]}</i>${I.tools[id] ? I.tools[id].s : SUB[id][0]}</button>`).join('')}</div>
 <ul class="grp">${next ? taskLi(next) : li('data-nav="todo"', '할 일을 모두 마쳤습니다')}${li('data-nav="fix"', '하자 장부', '', { i: 'fix', v: `<em>${!S.fix.length ? '첫 하자 적기' : open ? `${open}건 남음` : '모두 확인'}</em>` })}</ul></div>` };
   },
   my() {
@@ -188,6 +189,7 @@ ${!alone && !S.noins ? `<div class="ins"><button data-act="install"><b>앱으로
     return { bar: bar('가까운 곳', '', true) + `<div class="seg five" role="tablist">${I.places.map((p, i) => `<button role="tab" data-near="${i}" aria-selected="${i === nearG}">${p.g}</button>`).join('')}</div>`,
       body: `<div class="pad"><p class="tip">이름을 누르면 주소가 복사됩니다.</p>${g.s.map((s) => grp(s.h, s.l.map(([n, d, id, m, t, tel, addr]) => `<li class="pl"><button class="row" data-copy="${addr}" aria-label="${n} 주소 복사, ${addr}"><span><b>${n}</b><small>${d}</small>${tel ? `<small class="num">${tel}</small>` : ""}</span></button><a class="walk" href="https://place.map.kakao.com/${id}" target="_blank" rel="noopener" aria-label="${n} 지도 보기, 걸어서 ${t}분"><b>도보 ${t}분</b><small>${km(m)}</small><u>지도</u></a>${tel ? `<a class="telb" href="tel:${tel}" aria-label="${n}에 전화 걸기">${IC.tel}</a>` : '<i class="telb"></i>'}</li>`).join(''))).join('')}${note(`${g.note}<br>걸어서 4km 안에 있는 곳을 골랐습니다. 시간과 거리는 카카오맵 걷는 길 기준(${I.checked})이고, 동에 따라 조금 다릅니다. 전화번호는 카카오맵에 등록된 대표번호이고, 등록이 없는 곳은 비워 두었습니다. 지도를 누르면 카카오맵이, 전화기를 누르면 전화가 열립니다.`)}</div>` };
   },
+  price() { Price.load().then((q) => { if (q && cur === 'price') render(true); }); return Price.view(me(), { bar, la, grp, note }); },
   call() { return { body: `<div class="pad">${grp('전화 걸기', I.calls.map(([n, t, d]) => la(`tel:${t}`, `${n} ${t}`, d)).join(''))}${grp('누리집', I.links.map(([n, h]) => la(h, n)).join(''))}</div>` }; },
   settings() {
     const u = me();
@@ -227,7 +229,7 @@ function parkOut() {
 /* ---------- 이동: 위 막대와 아래 메뉴는 그대로, 가운데만 넘어간다 ---------- */
 const TAB = [['start', '처음으로'], ['news', '공지사항'], ['home', '홈'], ['my', '우리 집'], ['todo', '할 일'], ['fix', '하자'], ['complex', '단지']];
 const TICON = { todo: 'ready', start: 'first', news: 'bell' };
-const SUB = { plan: ['일정', 'home'], settings: ['설정', 'home'], about: ['앱 정보', 'settings'], warranty: ['고쳐 달라고 할 수 있는 기간', 'fix'], fac: ['함께 쓰는 시설', 'complex'], park: ['주차 높이', 'complex'], near: ['가까운 곳', 'complex'], call: ['전화와 누리집', 'complex'] };
+const SUB = { price: ['실거래가', 'home'], plan: ['일정', 'home'], settings: ['설정', 'home'], about: ['앱 정보', 'settings'], warranty: ['고쳐 달라고 할 수 있는 기간', 'fix'], fac: ['함께 쓰는 시설', 'complex'], park: ['주차 높이', 'complex'], near: ['가까운 곳', 'complex'], call: ['전화와 누리집', 'complex'] };
 const tabOf = (r) => { while (SUB[r]) r = SUB[r][1]; return r; };
 const route = () => { const h = location.hash.slice(1), r = h === 'ready' ? 'todo' : h; return V[r] || r === 'start' ? r : 'home'; };
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -396,7 +398,7 @@ async function importPdf(file) {
   sheet('읽는 중입니다', '<p id="ptick" aria-live="polite">파일을 여는 중입니다</p><div class="pbar"><i></i></div><p class="sub">사진이 많은 파일은 조금 걸립니다. 이 창을 닫으면 멈춥니다.</p>');
   const go = () => IMP === run && sh.open;
   try {
-    const m = await import('./pdfin.js?v=15'), r = await m.readPdf(file, (n, all) => { if (go()) { $('#ptick').textContent = `${all}쪽 가운데 ${n}쪽을 읽고 있습니다`; $('.pbar i').style.width = n / all * 100 + '%'; } }, go);
+    const m = await import('./pdfin.js?v=16'), r = await m.readPdf(file, (n, all) => { if (go()) { $('#ptick').textContent = `${all}쪽 가운데 ${n}쪽을 읽고 있습니다`; $('.pbar i').style.width = n / all * 100 + '%'; } }, go);
     if (!r || !go()) return; if (!r.list.length) return importSheet('이 PDF에서는 하자 목록을 찾지 못했습니다. 아래에 글로 붙여 넣어 보세요.');
     reviewSheet(r.list, r.scan ? '글자를 읽을 수 없는 PDF라 쪽마다 사진으로 가져왔습니다. 담은 뒤 하나씩 눌러 내용을 적어 주세요.' : '');
   } catch (e) { if (go()) importSheet(e && e.name === 'PasswordException' ? '비밀번호가 걸린 PDF입니다. 비밀번호를 푼 파일로 다시 골라 주세요.' : '파일을 열지 못했습니다. PDF 파일이 맞는지 확인하세요.'); }
@@ -423,8 +425,14 @@ const A = {
   savetask() { const t = $('#mt').value.trim(); if (!t) return toast('할 일을 적어 주세요.'); const w = +$('#mw').value; S.mine.push({ id: 'm' + Date.now(), w, t, d: '' }); phase = w; save(); sh.close(); render(true); toast('할 일을 저장했습니다'); },
   addfix: () => fixForm(null),
   closepop: () => pop.close(),
+  async price() { // 국토부 자료는 깃허브가 날마다 받아 두고, 앱은 그 가운데 가장 새것을 가져온다
+    const was = Price.count(), at = Price.S.data && Price.S.data.checked, b = $('.upd [data-act=price]'); if (b) { b.disabled = true; b.textContent = '받는 중'; }
+    try { await Price.load(true); } catch { render(true); return toast('자료를 받지 못했습니다. 인터넷 연결을 확인하세요.'); }
+    render(true); const n = Price.count() - was, c = Price.S.data.checked; toast(was && n > 0 ? `새 거래 ${n}건이 올라왔습니다` : at !== c ? `${kd(day(c))}에 확인한 자료로 바꿨습니다` : '앱에 올라온 가장 최근 자료입니다');
+  },
+  pmore() { Price.S.n += 12; render(true); },
   importfix: () => importSheet(),
-  async readtxt() { const v = $('#ptxt').value.trim(); if (!v) { $('#ptxt').focus(); return toast('하자 내용을 붙여 넣어 주세요.'); } const l = (await import('./pdfin.js?v=15')).parseText(v); if (!l.length) return toast('하자 내용을 찾지 못했습니다.'); reviewSheet(l); },
+  async readtxt() { const v = $('#ptxt').value.trim(); if (!v) { $('#ptxt').focus(); return toast('하자 내용을 붙여 넣어 주세요.'); } const l = (await import('./pdfin.js?v=16')).parseText(v); if (!l.length) return toast('하자 내용을 찾지 못했습니다.'); reviewSheet(l); },
   impall() { const on = !IMP.list.some((q) => q.on); IMP.list.forEach((q) => { q.on = on; }); $$('[data-imp]').forEach((c) => { c.checked = on; }); impCount(); },
   async impsave() {
     const b = $('[data-act=impsave]'), n = new Date(), at = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`, add = []; b.disabled = true; b.textContent = '담는 중입니다';
@@ -460,7 +468,7 @@ const A = {
   }, howto() { installSheet(); }, insgo() { sh.close(); A.install(); }
 };
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-copy],[data-os],[data-video],[data-act],[data-tool],[data-nav],[data-tab],[data-done],[data-task],[data-deltask],[data-phase],[data-seg],[data-newsg],[data-near],[data-fix],[data-news],[data-dong],[data-pd],[data-pl],[data-fs],[data-fr],[data-car]'); if (!b) return;
+  const b = e.target.closest('[data-copy],[data-os],[data-video],[data-act],[data-tool],[data-nav],[data-tab],[data-done],[data-task],[data-deltask],[data-phase],[data-seg],[data-newsg],[data-near],[data-pb],[data-psize],[data-fix],[data-news],[data-dong],[data-pd],[data-pl],[data-fs],[data-fr],[data-car]'); if (!b) return;
   if (b.dataset.copy) return copyAddr(b.dataset.copy);
   if (b.dataset.video) { const v = document.createElement('video'); Object.assign(v, { controls: true, playsInline: true, src: `assets/video/${b.dataset.video}.mp4`, poster: `assets/video/${b.dataset.video}.webp`, className: 'vv' }); v.onerror = () => toast('영상을 열지 못했습니다. 인터넷 연결을 확인하세요.'); b.replaceWith(v); v.focus({ preventScroll: true }); v.scrollIntoView({ block: 'end' }); return v.play().catch(() => {}); }
   if (b.dataset.os) { hos = b.dataset.os; $('#hw').innerHTML = Howto(hos); return $(`#hw [data-os=${hos}]`).focus({ preventScroll: true }); }
@@ -481,6 +489,8 @@ document.addEventListener('click', (e) => {
   if (x.seg) { seg = +x.seg; return render(); }
   if (x.newsg) { newsG = +x.newsg; return render(); }
   if (x.near) { nearG = +x.near; return render(); }
+  if (x.pb) { Object.assign(Price.S, { b: +x.pb, size: 0, n: 12 }); render(); return $(`[data-pb="${x.pb}"]`).focus({ preventScroll: true }); }
+  if (x.psize) { Object.assign(Price.S, { size: +x.psize, n: 12 }); render(true); return $(`[data-psize="${x.psize}"]`).focus({ preventScroll: true }); }
   if (x.fix) return fixForm(x.fix);
   if (x.news) { const q = NEWS.find((n) => n.id === x.news); if (q) { S.read[q.id] = 1; save(); render(true); sheet(esc(q.title), `<p class="sub" style="margin-bottom:10px">${FROMT[q.from] || '앱 소식'}, ${kd(day(q.date))}</p>` + newsBody(q)); } return; }
   if (x.dong) { $('#mapinfo').innerHTML = mapInfo(x.dong); $$('.map .d').forEach((g) => g.style.opacity = g.dataset.dong === x.dong || S.home && g.dataset.dong === S.home.d ? 1 : .5); return; }
