@@ -266,8 +266,8 @@ function parkOut() {
 }
 
 /* ---------- 이동: 위 막대와 아래 메뉴는 그대로, 가운데만 넘어간다 ---------- */
-const TAB = [['home', '홈'], ['my', '우리 집'], ['todo', '할 일'], ['fix', '하자'], ['fair', '입주혜택']];
-const TICON = { todo: 'ready' };
+const TAB = [['start', '처음으로'], ['home', '홈'], ['my', '우리 집'], ['todo', '할 일'], ['fix', '하자'], ['fair', '입주혜택']];
+const TICON = { todo: 'ready', start: 'first' };
 const SUB = { news: ['공지사항', 'home'], complex: ['우리 단지', 'home'], price: ['실거래가', 'home'], plan: ['일정', 'home'], settings: ['설정', 'home'], about: ['앱 정보', 'settings'], warranty: ['고쳐 달라고 할 수 있는 기간', 'fix'], fac: ['함께 쓰는 시설', 'complex'], park: ['주차 높이', 'complex'], near: ['통학·인프라', 'home'], tax: ['취득세·세금', 'home'], call: ['전화와 누리집', 'complex'] };
 const tabOf = (r) => { while (SUB[r]) r = SUB[r][1]; return r; };
 const route = () => { const h = location.hash.slice(1), r = h === 'ready' ? 'todo' : h; return V[r] || r === 'start' ? r : 'home'; };
@@ -437,7 +437,7 @@ async function importPdf(file) {
   sheet('읽는 중입니다', '<p id="ptick" aria-live="polite">파일을 여는 중입니다</p><div class="pbar"><i></i></div><p class="sub">사진이 많은 파일은 조금 걸립니다. 이 창을 닫으면 멈춥니다.</p>');
   const go = () => IMP === run && sh.open;
   try {
-    const m = await import('./pdfin.js?v=18'), r = await m.readPdf(file, (n, all) => { if (go()) { $('#ptick').textContent = `${all}쪽 가운데 ${n}쪽을 읽고 있습니다`; $('.pbar i').style.width = n / all * 100 + '%'; } }, go);
+    const m = await import('./pdfin.js?v=19'), r = await m.readPdf(file, (n, all) => { if (go()) { $('#ptick').textContent = `${all}쪽 가운데 ${n}쪽을 읽고 있습니다`; $('.pbar i').style.width = n / all * 100 + '%'; } }, go);
     if (!r || !go()) return; if (!r.list.length) return importSheet('이 PDF에서는 하자 목록을 찾지 못했습니다. 아래에 글로 붙여 넣어 보세요.');
     reviewSheet(r.list, r.scan ? '글자를 읽을 수 없는 PDF라 쪽마다 사진으로 가져왔습니다. 담은 뒤 하나씩 눌러 내용을 적어 주세요.' : '');
   } catch (e) { if (go()) importSheet(e && e.name === 'PasswordException' ? '비밀번호가 걸린 PDF입니다. 비밀번호를 푼 파일로 다시 골라 주세요.' : '파일을 열지 못했습니다. PDF 파일이 맞는지 확인하세요.'); }
@@ -471,7 +471,7 @@ const A = {
   },
   pmore() { Price.S.n += 12; render(true); },
   importfix: () => importSheet(),
-  async readtxt() { const v = $('#ptxt').value.trim(); if (!v) { $('#ptxt').focus(); return toast('하자 내용을 붙여 넣어 주세요.'); } const l = (await import('./pdfin.js?v=18')).parseText(v); if (!l.length) return toast('하자 내용을 찾지 못했습니다.'); reviewSheet(l); },
+  async readtxt() { const v = $('#ptxt').value.trim(); if (!v) { $('#ptxt').focus(); return toast('하자 내용을 붙여 넣어 주세요.'); } const l = (await import('./pdfin.js?v=19')).parseText(v); if (!l.length) return toast('하자 내용을 찾지 못했습니다.'); reviewSheet(l); },
   impall() { const on = !IMP.list.some((q) => q.on); IMP.list.forEach((q) => { q.on = on; }); $$('[data-imp]').forEach((c) => { c.checked = on; }); impCount(); },
   async impsave() {
     const b = $('[data-act=impsave]'), n = new Date(), at = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`, add = []; b.disabled = true; b.textContent = '담는 중입니다';
